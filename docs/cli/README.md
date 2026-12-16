@@ -11,27 +11,27 @@ uv run qa-agent-kit mcp install --help
 
 ## 🛠 Commands
 
-| Command | Action |
-| --- | --- |
-| `skills list` | List skills and language groups |
-| `skills install` | Install a language bundle or selected skills |
-| `mcp list` | List MCP servers |
-| `mcp install NAME` | Add a server connection |
-| `agents list` | List instruction languages |
-| `agents init` | Create project instructions |
+| Command            | Action                                       |
+|--------------------|----------------------------------------------|
+| `skills list`      | List skills and language groups              |
+| `skills install`   | Install a language bundle or selected skills |
+| `mcp list`         | List MCP servers                             |
+| `mcp install NAME` | Add a server connection                      |
+| `agents list`      | List instruction languages                   |
+| `agents init`      | Create project instructions                  |
 
 ---
 
 ## 🔧 Options
 
-| Commands | Option | Purpose |
-| --- | --- | --- |
-| All installation commands | `--project PATH` | Existing target project; defaults to the current directory |
-| All installation commands | `--dry-run` | Preview changes without writing |
-| `skills install`, `mcp install` | `--agent NAME` | Target client; defaults to `codex` |
-| `skills install`, `agents init` | `--language NAME` | Language; defaults to `python` |
-| `skills install` | `--skill NAME` | Select an individual skill; repeat for multiple skills |
-| `mcp install` | `--url URL` | MCP endpoint for an instance-specific server |
+| Commands                        | Option            | Purpose                                                    |
+|---------------------------------|-------------------|------------------------------------------------------------|
+| All installation commands       | `--project PATH`  | Existing target project; defaults to the current directory |
+| All installation commands       | `--dry-run`       | Preview changes without writing                            |
+| `skills install`, `mcp install` | `--agent NAME`    | Target client; defaults to `codex`                         |
+| `skills install`, `agents init` | `--language NAME` | Language; defaults to `python`                             |
+| `skills install`                | `--skill NAME`    | Select an individual skill; repeat for multiple skills     |
+| `mcp install`                   | `--url URL`       | MCP endpoint for an instance-specific server               |
 
 Relative project paths are resolved from the current directory.
 See [Skills](../skills/README.md), [MCP](../mcp/README.md) and
