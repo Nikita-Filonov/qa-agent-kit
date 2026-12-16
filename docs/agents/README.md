@@ -9,9 +9,8 @@ Task-specific testing procedures are provided by skills.
 
 ```bash
 uv run qa-agent-kit agents list
-uv run qa-agent-kit agents init --project ../my-tests
-uv run qa-agent-kit agents init --language go --project ../go-tests
-uv run qa-agent-kit agents init --language base --project ../my-tests --dry-run
+uv run qa-agent-kit agents init --language python --project ../python-tests
+uv run qa-agent-kit agents init --language base --project ../python-tests --dry-run
 ```
 
 ---

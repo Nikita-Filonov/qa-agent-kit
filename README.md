@@ -45,49 +45,20 @@ uv sync
 
 ## 🚀 Quick Start
 
-Run from the kit directory. `--project` points to your existing project.
+Run from the kit directory. `--project` points to your existing Python test project.
 
 ```bash
-# Install shared and Python skills
-uv run qa-agent-kit skills install --project ../my-tests
-
-# Connect Playwright MCP
-uv run qa-agent-kit mcp install playwright --project ../my-tests
-
-# Create shared and Python project instructions
-uv run qa-agent-kit agents init --project ../my-tests
+uv run qa-agent-kit skills install --language python --project ../python-tests
+uv run qa-agent-kit mcp install playwright --project ../python-tests
+uv run qa-agent-kit agents init --language python --project ../python-tests
 ```
 
-### Choose your agent
+Python and Codex are the defaults. Use `--agent cursor` or `--agent claude-code` for skills and MCP;
+see [client setup](./mcp/README.md#-connect-your-agent) for commands and configuration paths.
+Playwright needs Node.js and a browser; see [server setup](./docs/mcp/playwright/README.md).
 
-Codex is the default. Use `--agent` for both skills and MCP:
-
-```bash
-uv run qa-agent-kit mcp install playwright --agent codex --project ../my-tests
-uv run qa-agent-kit mcp install playwright --agent cursor --project ../my-tests
-uv run qa-agent-kit mcp install playwright --agent claude-code --project ../my-tests
-```
-
-| Agent       | Skills            | MCP configuration    |
-|-------------|-------------------|----------------------|
-| Codex       | `.agents/skills/` | `.codex/config.toml` |
-| Cursor      | `.cursor/skills/` | `.cursor/mcp.json`   |
-| Claude Code | `.claude/skills/` | `.mcp.json`          |
-
-Playwright MCP needs Node.js and a browser; see [server setup](./docs/mcp/playwright/README.md).
-For Claude Code, import the generated instructions with `@AGENTS.md` in `CLAUDE.md`.
-
-### Choose your language
-
-Python is the default. For Go:
-
-```bash
-uv run qa-agent-kit skills install --language go --project ../go-tests
-uv run qa-agent-kit agents init --language go --project ../go-tests
-```
-
-Use the parts you need. `--dry-run` previews changes; conflicting existing files are preserved.
-Adapt the generated project instructions, then pick a [task prompt](./prompts/README.md).
+Use `--dry-run` to preview changes. Existing edits are preserved. Adapt the generated
+[project instructions](./docs/agents/README.md), then choose a [task prompt](./prompts/README.md).
 
 ---
 
