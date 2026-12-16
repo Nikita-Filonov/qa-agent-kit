@@ -7,14 +7,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from qa_agent_kit.libs.files import WriteStatus
 
 
-class MCPDefinitionSchema(BaseModel):
+class MCPServerSchema(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
     description: str
 
-
-class MCPServerSchema(MCPDefinitionSchema):
     command: str | None = None
     args: list[str] = Field(default_factory=list)
     url: str | None = None
@@ -63,11 +61,7 @@ class MCPServerSchema(MCPDefinitionSchema):
         return self
 
 
-class MCPPresetSchema(MCPDefinitionSchema):
-    servers: list[str] = Field(min_length=1)
-
-
 class MCPInstallationSchema(BaseModel):
     path: Path
-    servers: list[str]
+    server: str
     status: WriteStatus

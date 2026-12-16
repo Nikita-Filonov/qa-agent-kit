@@ -15,29 +15,22 @@ class MCPService:
         self,
         project: Path,
         adapter: AgentAdapter,
-        name: str | None = None,
-        preset: str | None = None,
+        name: str,
         url: str | None = None,
         dry_run: bool = False,
     ) -> MCPInstallationSchema:
-        servers = self.catalog.select(name=name, preset=preset, url=url)
-        update = self._prepare_config(project, adapter, servers)
+        server = self.catalog.get_server(name, url=url)
+        update = _prepare_config(project, adapter, server)
 
         status = update.apply(dry_run=dry_run)
-        return MCPInstallationSchema(
-            path=update.path,
-            servers=[server.name for server in servers],
-            status=status,
-        )
+        return MCPInstallationSchema(path=update.path, server=server.name, status=status)
 
-    @staticmethod
-    def _prepare_config(
-        project: Path, adapter: AgentAdapter, servers: list[MCPServerSchema]
-    ) -> FileUpdate:
-        path = project_directory(project) / adapter.mcp_path
-        previous = read_file(path)
-        original = previous.decode("utf-8") if previous is not None else None
 
-        entries = {server.name: adapter.server_config(server) for server in servers}
-        content = adapter.merge_config(original, entries).encode("utf-8")
-        return FileUpdate(path=path, content=content, previous=previous)
+def _prepare_config(project: Path, adapter: AgentAdapter, server: MCPServerSchema) -> FileUpdate:
+    path = project_directory(project) / adapter.mcp_path
+    previous = read_file(path)
+    original = previous.decode("utf-8") if previous is not None else None
+
+    entry = {server.name: adapter.server_config(server)}
+    content = adapter.merge_config(original, entry).encode("utf-8")
+    return FileUpdate(path=path, content=content, previous=previous)
