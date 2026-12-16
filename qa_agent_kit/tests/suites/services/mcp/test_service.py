@@ -13,10 +13,12 @@ from qa_agent_kit.services.mcp.service import MCPService
 
 
 def test_install_and_repeat(mcp_service: MCPService, project: Path, adapter: AgentAdapter) -> None:
-    result = mcp_service.install(project, adapter, preset="starter")
+    result = mcp_service.install(project, adapter, name="browser")
     assert result.status is WriteStatus.CREATED
+    added = mcp_service.install(project, adapter, name="docs")
+    assert added.status is WriteStatus.UPDATED
     original = result.path.read_bytes()
-    repeated = mcp_service.install(project, adapter, preset="starter")
+    repeated = mcp_service.install(project, adapter, name="docs")
     assert repeated.status is WriteStatus.UNCHANGED
     assert result.path.read_bytes() == original
     data = (
@@ -63,13 +65,13 @@ def test_merge_preserves_json_settings_and_env_references(
     assert "never-write-this-value" not in path.read_text()
 
 
-def test_preset_conflict_keeps_original_bytes(mcp_service: MCPService, project: Path) -> None:
+def test_conflict_keeps_original_bytes(mcp_service: MCPService, project: Path) -> None:
     path = project / ".codex/config.toml"
     path.parent.mkdir()
     original = b'[mcp_servers.docs]\nurl="https://different.example/mcp"\n'
     path.write_bytes(original)
     with pytest.raises(KitError, match="different settings"):
-        mcp_service.install(project, CodexAdapter(), preset="starter")
+        mcp_service.install(project, CodexAdapter(), name="docs")
     assert path.read_bytes() == original
 
 
@@ -105,15 +107,10 @@ def test_dry_run_leaves_no_config(mcp_service: MCPService, project: Path) -> Non
     assert list(project.iterdir()) == []
 
 
-@pytest.mark.parametrize(
-    "name,preset", [(None, None), ("browser", "starter"), ("missing", None), (None, "missing")]
-)
-def test_invalid_selection_has_no_side_effects(
-    mcp_service: MCPService,
-    project: Path,
-    name: str | None,
-    preset: str | None,
+@pytest.mark.parametrize("name", ["missing", "../README.md", ""])
+def test_unknown_server_has_no_side_effects(
+    mcp_service: MCPService, project: Path, name: str
 ) -> None:
-    with pytest.raises(KitError):
-        mcp_service.install(project, CodexAdapter(), name=name, preset=preset)
+    with pytest.raises(KitError, match="Unknown MCP server"):
+        mcp_service.install(project, CodexAdapter(), name=name)
     assert list(project.iterdir()) == []

@@ -57,13 +57,7 @@ def create_mcp(root: Path) -> None:
             "header_env": {"Authorization": "INSTANCE_TOKEN"},
         },
     }
-    directory = root / "mcp/servers"
+    directory = root / "mcp"
     directory.mkdir(parents=True)
     for name, fields in servers.items():
         (directory / f"{name}.yaml").write_text(yaml.safe_dump({"name": name, **fields}))
-
-    presets = root / "mcp/presets"
-    presets.mkdir()
-    (presets / "starter.yaml").write_text(
-        "name: starter\ndescription: Browser and docs\nservers: [browser, docs]\n"
-    )

@@ -54,3 +54,10 @@ def test_agents_unknown_language(cli_runner: CliRunner, project: Path) -> None:
     assert result.exit_code == 1
     assert "Unknown language" in result.output
     assert list(project.iterdir()) == []
+
+
+def test_mcp_install_requires_server(cli_runner: CliRunner, project: Path) -> None:
+    result = cli_runner.invoke(app, ["mcp", "install", "--project", str(project)])
+    assert result.exit_code == 2
+    assert "Missing argument" in result.output
+    assert list(project.iterdir()) == []
