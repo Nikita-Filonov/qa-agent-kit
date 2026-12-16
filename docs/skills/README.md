@@ -18,11 +18,11 @@ uv run qa-agent-kit skills install --skill qa-review-tests --agent claude-code -
 
 ## 📦 Bundles
 
-| Group | Workflows |
-| --- | --- |
-| [base](../../skills/base) | Analysis, scenario design, review, debugging, coverage and refactoring |
-| [python](../../skills/python) | UI, HTTP API, gRPC, WebSocket, isolated tests, load tests and CI |
-| [go](../../skills/go) | Axiom setup, HTTP API, gRPC, isolated tests, refactoring and CI |
+| Group                         | Workflows                                                              |
+|-------------------------------|------------------------------------------------------------------------|
+| [base](../../skills/base)     | Analysis, scenario design, review, debugging, coverage and refactoring |
+| [python](../../skills/python) | UI, HTTP API, gRPC, WebSocket, isolated tests, load tests and CI       |
+| [go](../../skills/go)         | Axiom setup, HTTP API, gRPC, isolated tests, refactoring and CI        |
 
 Python is the default. Each language bundle includes `base`. Use `--language base` for shared
 workflows or `--language all` for every group. Repeat `--skill` to select exact names instead.
@@ -31,10 +31,10 @@ workflows or `--language all` for every group. Repeat `--skill` to select exact 
 
 ## 🔌 Client paths
 
-| Agent | Project directory |
-| --- | --- |
-| Codex | `.agents/skills/` |
-| Cursor | `.cursor/skills/` |
+| Agent       | Project directory |
+|-------------|-------------------|
+| Codex       | `.agents/skills/` |
+| Cursor      | `.cursor/skills/` |
 | Claude Code | `.claude/skills/` |
 
 Complete skill directories are copied. Identical installations are unchanged; a modified skill
