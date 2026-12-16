@@ -1,0 +1,5 @@
+name: team
+description: Repository context and requirements
+servers:
+- github
+- atlassian

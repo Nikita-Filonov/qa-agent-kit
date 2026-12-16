@@ -1,0 +1,4 @@
+name: github
+description: Read repository, issue and pull request context.
+url: https://api.githubcopilot.com/mcp/readonly
+bearer_token_env: GITHUB_PERSONAL_ACCESS_TOKEN
