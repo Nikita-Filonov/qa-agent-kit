@@ -95,3 +95,25 @@ def test_settings_client_setup(
         }
     }
     assert "unchanged" in cli_runner.invoke(app, args).output
+
+
+@pytest.mark.parametrize(
+    ("existing_file", "error"),
+    [(False, "Project directory does not exist"), (True, "Expected a directory")],
+    ids=["missing-project", "project-is-a-file"],
+)
+def test_invalid_project_path_reports_error(
+    cli_runner: CliRunner, tmp_path: Path, existing_file: bool, error: str
+) -> None:
+    project = tmp_path / "target"
+    if existing_file:
+        project.write_bytes(b"user data")
+
+    result = cli_runner.invoke(app, ["agents", "init", "--project", str(project)])
+
+    assert result.exit_code == 1
+    assert error in result.output
+    if existing_file:
+        assert project.read_bytes() == b"user data"
+    else:
+        assert not project.exists()

@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+import yaml
 
 from qa_agent_kit.adapters.codex import CodexAdapter
 from qa_agent_kit.errors import KitError
@@ -12,6 +13,7 @@ from qa_agent_kit.services.mcp.service import MCPService
     [
         "name: [broken",
         "name: docs\nname: duplicate\n",
+        "name: docs\ndescription: Docs\nurl: https://example.com\nheader_env:\n  42: TOKEN\n",
         "name: docs\ndescription: Docs\nurl: https://example.com\nheader_env:\n  Token: FIRST\n  Token: SECOND\n",
         "!!python/object/apply:builtins.str [hello]",
         "[]",
@@ -53,4 +55,56 @@ def test_invalid_endpoint_selection_writes_nothing(
 ) -> None:
     with pytest.raises(KitError):
         mcp_service.install(project, CodexAdapter(), name=name, url=url)
+    assert list(project.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    ("connection", "error"),
+    [
+        pytest.param({}, "A remote URL is required", id="missing-transport"),
+        pytest.param({"command": "  "}, "Use either a command or a remote URL", id="blank-command"),
+        pytest.param(
+            {"command": "node", "url": "https://example.com/mcp"},
+            "Use either a command or a remote URL",
+            id="local-and-remote",
+        ),
+        pytest.param(
+            {"command": "node", "requires_url": True},
+            "Use either a command or a remote URL",
+            id="local-with-instance-url",
+        ),
+        pytest.param(
+            {"url": "https://example.com/mcp", "args": ["server.js"]},
+            "Command arguments require a command",
+            id="remote-with-command-args",
+        ),
+        pytest.param(
+            {"command": "node", "bearer_token_env": "DOCS_TOKEN"},
+            "HTTP authentication requires a remote server",
+            id="local-with-http-authentication",
+        ),
+        pytest.param(
+            {
+                "url": "https://example.com/mcp",
+                "bearer_token_env": "DOCS_TOKEN",
+                "header_env": {"authorization": "OTHER_TOKEN"},
+            },
+            "Choose one Authorization mechanism",
+            id="duplicate-authorization",
+        ),
+    ],
+)
+def test_invalid_server_connection_does_not_create_config(
+    mcp_service: MCPService,
+    catalog: Path,
+    project: Path,
+    connection: dict[str, object],
+    error: str,
+) -> None:
+    definition = {"name": "docs", "description": "Documentation", **connection}
+    (catalog / "mcp/docs.yaml").write_text(yaml.safe_dump(definition), encoding="utf-8")
+
+    with pytest.raises(KitError, match=error):
+        mcp_service.install(project, CodexAdapter(), name="docs")
+
     assert list(project.iterdir()) == []

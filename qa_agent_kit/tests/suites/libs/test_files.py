@@ -42,6 +42,42 @@ def test_symlinked_parent_is_rejected(tmp_path: Path) -> None:
     assert list(real.iterdir()) == []
 
 
+def test_symlinked_config_is_rejected(tmp_path: Path) -> None:
+    original = tmp_path / "original.toml"
+    original.write_bytes(b"existing config")
+    link = tmp_path / "config.toml"
+    try:
+        link.symlink_to(original)
+    except OSError as error:
+        if getattr(error, "winerror", None) != 1314:
+            raise
+        pytest.skip("Windows requires permission to create symlinks")
+
+    with pytest.raises(KitError, match="Refusing to replace a symbolic link"):
+        write_file(link, b"updated", b"existing config")
+
+    assert link.is_symlink()
+    assert original.read_bytes() == b"existing config"
+
+
+def test_concurrent_creation_preserves_new_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "config.toml"
+    link = os.link
+
+    def create_competing_config(source: Path, destination: Path) -> None:
+        destination.write_bytes(b"created by another process")
+        link(source, destination)
+
+    monkeypatch.setattr(os, "link", create_competing_config)
+    with pytest.raises(FileExistsError):
+        write_file(path, b"our config", previous=None)
+
+    assert path.read_bytes() == b"created by another process"
+    assert list(tmp_path.iterdir()) == [path]
+
+
 @pytest.mark.skipif(os.name == "nt", reason="POSIX file permissions")
 def test_replacement_preserves_permissions(tmp_path: Path) -> None:
     path = tmp_path / "config.toml"

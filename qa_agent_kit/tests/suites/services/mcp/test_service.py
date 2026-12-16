@@ -88,17 +88,51 @@ def test_conflict_keeps_original_bytes(mcp_service: MCPService, project: Path) -
 
 
 @pytest.mark.parametrize(
-    "content", ['{"mcpServers": []}', '{"mcpServers":{},"mcpServers":{}}', "{broken"]
+    ("adapter", "content", "error"),
+    [
+        pytest.param(
+            CursorAdapter(),
+            b'{"mcpServers": []}',
+            "mcpServers must be a JSON object",
+            id="json-server-list",
+        ),
+        pytest.param(
+            CursorAdapter(),
+            b'{"mcpServers":{},"mcpServers":{}}',
+            "Duplicate JSON key: mcpServers",
+            id="duplicate-json-key",
+        ),
+        pytest.param(
+            CursorAdapter(),
+            b"{broken",
+            "Cannot read MCP JSON configuration",
+            id="malformed-json",
+        ),
+        pytest.param(
+            CursorAdapter(),
+            b"[]",
+            "MCP configuration must be a JSON object",
+            id="json-root-list",
+        ),
+        pytest.param(
+            CodexAdapter(),
+            b'mcp_servers = "legacy"\n',
+            "mcp_servers must be a TOML table",
+            id="scalar-toml-server-table",
+        ),
+    ],
 )
 def test_invalid_config_is_never_replaced(
-    mcp_service: MCPService, project: Path, content: str
+    mcp_service: MCPService, project: Path, adapter: AgentAdapter, content: bytes, error: str
 ) -> None:
-    path = project / ".cursor/mcp.json"
+    path = project / adapter.mcp_path
     path.parent.mkdir()
-    path.write_text(content)
-    with pytest.raises(KitError):
-        mcp_service.install(project, CursorAdapter(), name="browser")
-    assert path.read_text() == content
+    path.write_bytes(content)
+
+    with pytest.raises(KitError, match=error):
+        mcp_service.install(project, adapter, name="browser")
+
+    assert path.read_bytes() == content
 
 
 def test_instance_endpoint_is_explicit(mcp_service: MCPService, project: Path) -> None:
@@ -117,6 +151,25 @@ def test_dry_run_leaves_no_config(mcp_service: MCPService, project: Path) -> Non
     result = mcp_service.install(project, CodexAdapter(), name="browser", dry_run=True)
     assert result.status is WriteStatus.CREATED
     assert list(project.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    ("name", "status"),
+    [("browser", WriteStatus.UPDATED), ("docs", WriteStatus.UNCHANGED)],
+)
+def test_dry_run_preserves_existing_config(
+    mcp_service: MCPService, project: Path, name: str, status: WriteStatus
+) -> None:
+    adapter = CodexAdapter()
+    path = mcp_service.install(project, adapter, name="docs").path
+    original = b"# Keep this comment\n" + path.read_bytes()
+    path.write_bytes(original)
+
+    result = mcp_service.install(project, adapter, name=name, dry_run=True)
+
+    assert result.status is status
+    assert path.read_bytes() == original
+    assert list(path.parent.iterdir()) == [path]
 
 
 @pytest.mark.parametrize("name", ["missing", "../README.md", ""])

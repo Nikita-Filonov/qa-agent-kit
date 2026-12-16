@@ -82,3 +82,22 @@ def test_unknown_selection_is_actionable(skills_service: SkillsService) -> None:
         skills_service.select(language="missing")
     with pytest.raises(KitError, match="Unknown skills"):
         skills_service.select(names=["missing"])
+
+
+def test_empty_catalog_reports_missing_skills(tmp_path: Path) -> None:
+    (tmp_path / "skills").mkdir()
+
+    with pytest.raises(KitError, match="No skills found"):
+        SkillsService(tmp_path).list_skills()
+
+
+def test_duplicate_skill_names_prevent_installation(
+    skills_service: SkillsService, catalog: Path, project: Path
+) -> None:
+    duplicate = catalog / "skills/go/qa-review"
+    shutil.copytree(catalog / "skills/base/qa-review", duplicate)
+
+    with pytest.raises(KitError, match="Skill names must be unique"):
+        skills_service.install(project, CodexAdapter(), language="all")
+
+    assert list(project.iterdir()) == []
