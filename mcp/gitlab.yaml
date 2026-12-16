@@ -1,0 +1,3 @@
+name: gitlab
+description: GitLab projects, issues, merge requests and CI context.
+requires_url: true

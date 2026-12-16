@@ -1,5 +1,0 @@
-name: ui
-description: Browser exploration and Allure documentation
-servers:
-- playwright
-- allure
