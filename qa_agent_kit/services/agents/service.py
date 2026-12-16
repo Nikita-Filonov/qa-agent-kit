@@ -23,8 +23,8 @@ class AgentsService:
         dry_run: bool = False,
     ) -> InstructionsInstallationSchema:
         instructions = self._select_instructions(language)
-        content = self._compose_instructions(instructions)
-        update = self._prepare_update(project, content)
+        content = _compose_instructions(instructions)
+        update = _prepare_update(project, content)
 
         status = update.apply(dry_run=dry_run)
         return InstructionsInstallationSchema(path=update.path, status=status)
@@ -41,24 +41,24 @@ class AgentsService:
 
         return [available["base"], available[language]]
 
-    @staticmethod
-    def _compose_instructions(instructions: list[InstructionsSchema]) -> bytes:
-        sections = []
-        for item in instructions:
-            text = item.path.read_text(encoding="utf-8").strip()
-            if not text:
-                raise KitError(f"Project instructions are empty: {item.path}")
-            sections.append(text)
 
-        return ("\n\n".join(sections) + "\n").encode("utf-8")
+def _compose_instructions(instructions: list[InstructionsSchema]) -> bytes:
+    sections = []
+    for item in instructions:
+        text = item.path.read_text(encoding="utf-8").strip()
+        if not text:
+            raise KitError(f"Project instructions are empty: {item.path}")
+        sections.append(text)
 
-    @staticmethod
-    def _prepare_update(project: Path, content: bytes) -> FileUpdate:
-        path = project_directory(project) / "AGENTS.md"
-        previous = read_file(path)
-        if previous is not None and previous != content:
-            raise KitError(
-                f"{path} already contains project instructions. Merge the language rules manually."
-            )
+    return ("\n\n".join(sections) + "\n").encode("utf-8")
 
-        return FileUpdate(path=path, content=content, previous=previous)
+
+def _prepare_update(project: Path, content: bytes) -> FileUpdate:
+    path = project_directory(project) / "AGENTS.md"
+    previous = read_file(path)
+    if previous is not None and previous != content:
+        raise KitError(
+            f"{path} already contains project instructions. Merge the language rules manually."
+        )
+
+    return FileUpdate(path=path, content=content, previous=previous)
