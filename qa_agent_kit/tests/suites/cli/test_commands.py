@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -61,3 +62,36 @@ def test_mcp_install_requires_server(cli_runner: CliRunner, project: Path) -> No
     assert result.exit_code == 2
     assert "Missing argument" in result.output
     assert list(project.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    ("agent", "directory"), [("gigacode", ".gigacode"), ("qwen-code", ".qwen")]
+)
+def test_settings_client_setup(
+    cli_runner: CliRunner, project: Path, agent: str, directory: str
+) -> None:
+    options = ["--agent", agent, "--project", str(project)]
+    skills = cli_runner.invoke(app, ["skills", "install", *options])
+    assert skills.exit_code == 0, skills.output
+    assert {path.name for path in (project / directory / "skills").iterdir()} == {
+        "qa-review",
+        "python-api",
+    }
+
+    args = ["mcp", "install", "docs", *options]
+    preview = cli_runner.invoke(app, [*args, "--dry-run"])
+    assert preview.exit_code == 0, preview.output
+    path = project / directory / "settings.json"
+    assert not path.exists()
+
+    result = cli_runner.invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert json.loads(path.read_text()) == {
+        "mcpServers": {
+            "docs": {
+                "httpUrl": "https://example.com/mcp",
+                "headers": {"Authorization": "Bearer ${DOCS_TOKEN}"},
+            }
+        }
+    }
+    assert "unchanged" in cli_runner.invoke(app, args).output

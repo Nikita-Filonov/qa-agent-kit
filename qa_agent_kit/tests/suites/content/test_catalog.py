@@ -88,6 +88,8 @@ def test_gitlab_connection_for_every_client(project: Path, adapter: AgentAdapter
     document = tomllib.loads(original) if result.path.suffix == ".toml" else json.loads(original)
     servers = document.get("mcp_servers", document.get("mcpServers"))
     expected = {"url": endpoint}
+    if adapter.mcp_path in {Path(".gigacode/settings.json"), Path(".qwen/settings.json")}:
+        expected = {"httpUrl": endpoint}
     if adapter.mcp_path == Path(".mcp.json"):
         expected["type"] = "http"
     assert servers == {"gitlab": expected}

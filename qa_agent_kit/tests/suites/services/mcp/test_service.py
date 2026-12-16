@@ -7,6 +7,9 @@ import pytest
 from qa_agent_kit.adapters.base import AgentAdapter
 from qa_agent_kit.adapters.codex import CodexAdapter
 from qa_agent_kit.adapters.cursor import CursorAdapter
+from qa_agent_kit.adapters.gigacode import GigaCodeAdapter
+from qa_agent_kit.adapters.json import JSONAdapter
+from qa_agent_kit.adapters.qwen_code import QwenCodeAdapter
 from qa_agent_kit.errors import KitError
 from qa_agent_kit.libs.files import WriteStatus
 from qa_agent_kit.services.mcp.service import MCPService
@@ -45,12 +48,21 @@ def test_merge_preserves_toml_settings_and_comments(mcp_service: MCPService, pro
     assert data["mcp_servers"]["docs"]["bearer_token_env_var"] == "DOCS_TOKEN"
 
 
+@pytest.mark.parametrize(
+    ("adapter", "token_reference"),
+    [
+        (CursorAdapter(), "Bearer ${env:DOCS_TOKEN}"),
+        (GigaCodeAdapter(), "Bearer ${DOCS_TOKEN}"),
+        (QwenCodeAdapter(), "Bearer ${DOCS_TOKEN}"),
+    ],
+)
 def test_merge_preserves_json_settings_and_env_references(
     mcp_service: MCPService,
     project: Path,
     monkeypatch: pytest.MonkeyPatch,
+    adapter: JSONAdapter,
+    token_reference: str,
 ) -> None:
-    adapter = CursorAdapter()
     path = project / adapter.mcp_path
     path.parent.mkdir()
     path.write_text(
@@ -61,7 +73,7 @@ def test_merge_preserves_json_settings_and_env_references(
     data = json.loads(path.read_text())
     assert data["custom"] == {"keep": True}
     assert data["mcpServers"]["existing"] == {"command": "custom"}
-    assert data["mcpServers"]["docs"]["headers"]["Authorization"] == "Bearer ${env:DOCS_TOKEN}"
+    assert data["mcpServers"]["docs"]["headers"]["Authorization"] == token_reference
     assert "never-write-this-value" not in path.read_text()
 
 
@@ -114,3 +126,16 @@ def test_unknown_server_has_no_side_effects(
     with pytest.raises(KitError, match="Unknown MCP server"):
         mcp_service.install(project, CodexAdapter(), name=name)
     assert list(project.iterdir()) == []
+
+
+@pytest.mark.parametrize("adapter", [GigaCodeAdapter(), QwenCodeAdapter()])
+def test_settings_conflict_preserves_preferences(
+    mcp_service: MCPService, project: Path, adapter: JSONAdapter
+) -> None:
+    path = project / adapter.mcp_path
+    path.parent.mkdir()
+    original = '{"model":{"name":"custom"},"mcpServers":{"docs":{"url":"https://example.com/sse"}}}'
+    path.write_text(original)
+    with pytest.raises(KitError, match="different settings"):
+        mcp_service.install(project, adapter, name="docs")
+    assert path.read_text() == original
