@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/Nikita-Filonov/qa-agent-kit/actions/workflows/workflow-test.yml/badge.svg)](https://github.com/Nikita-Filonov/qa-agent-kit/actions/workflows/workflow-test.yml)
 [![codecov](https://codecov.io/gh/Nikita-Filonov/qa-agent-kit/branch/main/graph/badge.svg)](https://codecov.io/gh/Nikita-Filonov/qa-agent-kit)
+[![PyPI version](https://img.shields.io/pypi/v/xqa-agent-kit.svg)](https://pypi.org/project/xqa-agent-kit/)
 [![License](https://img.shields.io/github/license/Nikita-Filonov/qa-agent-kit)](./LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Nikita-Filonov/qa-agent-kit?style=social)](https://github.com/Nikita-Filonov/qa-agent-kit/stargazers)
 
@@ -35,24 +36,22 @@ with **Python** and **Go** skills.
 
 ## 📦 Installation
 
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+Requires Python 3.11+.
 
 ```bash
-git clone https://github.com/Nikita-Filonov/qa-agent-kit.git
-cd qa-agent-kit
-uv sync
+pip install xqa-agent-kit
 ```
 
 ---
 
 ## 🚀 Quick Start
 
-Run from the kit directory. `--project` points to your existing Python test project.
+Run in your test project's directory:
 
 ```bash
-uv run qa-agent-kit skills install --language python --project ../python-tests
-uv run qa-agent-kit mcp install playwright --project ../python-tests
-uv run qa-agent-kit agents init --language python --project ../python-tests
+qa-agent-kit skills install
+qa-agent-kit mcp install playwright
+qa-agent-kit agents init
 ```
 
 Python and Codex are the defaults. Use `--agent` to select another client;
