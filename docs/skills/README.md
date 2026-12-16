@@ -9,9 +9,9 @@ and can be installed independently.
 
 ```bash
 uv run qa-agent-kit skills list
-uv run qa-agent-kit skills install --project ../my-tests
-uv run qa-agent-kit skills install --language go --agent cursor --project ../go-tests
-uv run qa-agent-kit skills install --skill qa-review-tests --agent claude-code --project ../my-tests
+uv run qa-agent-kit skills install --project ../python-tests
+uv run qa-agent-kit skills install --language python --agent cursor --project ../python-tests
+uv run qa-agent-kit skills install --skill qa-review-tests --agent claude-code --project ../python-tests
 ```
 
 ---
