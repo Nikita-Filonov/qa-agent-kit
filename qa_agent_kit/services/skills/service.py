@@ -29,9 +29,9 @@ class SkillsService:
     def select(self, language: str = "python", names: list[str] | None = None) -> list[SkillSchema]:
         skills = self.list_skills()
         if names:
-            return self._select_names(skills, names)
+            return _select_names(skills, names)
 
-        return self._select_language(skills, language)
+        return _select_language(skills, language)
 
     def plan(
         self,
@@ -44,7 +44,7 @@ class SkillsService:
         destination = project_directory(project) / adapter.skills_directory
         check_directory(destination)
 
-        return [self._plan_skill(skill, destination / skill.name) for skill in skills]
+        return [_plan_skill(skill, destination / skill.name) for skill in skills]
 
     def install(
         self,
@@ -56,62 +56,57 @@ class SkillsService:
     ) -> list[SkillInstallationSchema]:
         plan = self.plan(project, adapter, language, names)
         if not dry_run:
-            self._copy_skills(plan)
+            _copy_skills(plan)
 
         return plan
 
-    @staticmethod
-    def _select_names(skills: list[SkillSchema], names: list[str]) -> list[SkillSchema]:
-        unknown = set(names) - {skill.name for skill in skills}
-        if unknown:
-            raise KitError(f"Unknown skills: {', '.join(sorted(unknown))}. Run 'skills list'.")
 
-        return [skill for skill in skills if skill.name in names]
+def _select_names(skills: list[SkillSchema], names: list[str]) -> list[SkillSchema]:
+    unknown = set(names) - {skill.name for skill in skills}
+    if unknown:
+        raise KitError(f"Unknown skills: {', '.join(sorted(unknown))}. Run 'skills list'.")
 
-    @staticmethod
-    def _select_language(skills: list[SkillSchema], language: str) -> list[SkillSchema]:
-        groups = {skill.language for skill in skills}
-        if language not in groups | {"all"}:
-            raise KitError(
-                f"Unknown language: {language}. Available: {', '.join(sorted(groups))}, all."
-            )
+    return [skill for skill in skills if skill.name in names]
 
-        return [
-            skill for skill in skills if language == "all" or skill.language in {"base", language}
-        ]
 
-    @staticmethod
-    def _plan_skill(skill: SkillSchema, destination: Path) -> SkillInstallationSchema:
-        source = directory_files(skill.directory)
-        check_directory(destination)
-        if not destination.exists():
-            return SkillInstallationSchema(
-                skill=skill, destination=destination, status=WriteStatus.CREATED
-            )
+def _select_language(skills: list[SkillSchema], language: str) -> list[SkillSchema]:
+    groups = {skill.language for skill in skills}
+    if language not in groups | {"all"}:
+        raise KitError(
+            f"Unknown language: {language}. Available: {', '.join(sorted(groups))}, all."
+        )
 
+    return [skill for skill in skills if language == "all" or skill.language in {"base", language}]
+
+
+def _plan_skill(skill: SkillSchema, destination: Path) -> SkillInstallationSchema:
+    source = directory_files(skill.directory)
+    check_directory(destination)
+
+    status = WriteStatus.CREATED
+    if destination.exists():
         if directory_files(destination) != source:
             raise KitError(
                 f"Existing skill differs: {destination}. Keep your edits and merge explicitly."
             )
+        status = WriteStatus.UNCHANGED
 
-        return SkillInstallationSchema(
-            skill=skill, destination=destination, status=WriteStatus.UNCHANGED
-        )
+    return SkillInstallationSchema(skill=skill, destination=destination, status=status)
 
-    @staticmethod
-    def _copy_skills(plan: list[SkillInstallationSchema]) -> None:
-        created: list[Path] = []
-        try:
-            for item in plan:
-                if item.status is WriteStatus.UNCHANGED:
-                    continue
 
-                check_directory(item.destination)
-                item.destination.parent.mkdir(parents=True, exist_ok=True)
-                item.destination.mkdir()
-                created.append(item.destination)
-                shutil.copytree(item.skill.directory, item.destination, dirs_exist_ok=True)
-        except (OSError, KitError):
-            for directory in reversed(created):
-                shutil.rmtree(directory)
-            raise
+def _copy_skills(plan: list[SkillInstallationSchema]) -> None:
+    created: list[Path] = []
+    try:
+        for item in plan:
+            if item.status is WriteStatus.UNCHANGED:
+                continue
+
+            check_directory(item.destination)
+            item.destination.parent.mkdir(parents=True, exist_ok=True)
+            item.destination.mkdir()
+            created.append(item.destination)
+            shutil.copytree(item.skill.directory, item.destination, dirs_exist_ok=True)
+    except (OSError, KitError):
+        for directory in reversed(created):
+            shutil.rmtree(directory)
+        raise
