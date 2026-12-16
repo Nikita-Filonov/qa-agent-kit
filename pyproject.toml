@@ -16,7 +16,7 @@ dependencies = ["typer>=0.16,<1", "pydantic>=2.10,<3", "tomlkit>=0.13,<1", "pyya
 qa-agent-kit = "qa_agent_kit.cli.main:app"
 
 [dependency-groups]
-dev = ["pytest>=8,<10", "ruff>=0.11,<1", "mypy>=1.15,<3", "types-pyyaml>=6,<7"]
+dev = ["pytest>=8,<10", "pytest-cov>=6,<8", "ruff>=0.11,<1", "mypy>=1.15,<3", "types-pyyaml>=6,<7"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["qa_agent_kit"]
@@ -46,3 +46,13 @@ strict = true
 [tool.pytest.ini_options]
 testpaths = ["qa_agent_kit/tests"]
 addopts = "-ra"
+
+[tool.coverage.run]
+source = ["qa_agent_kit"]
+omit = ["qa_agent_kit/tests/*"]
+branch = true
+relative_files = true
+
+[tool.coverage.report]
+show_missing = true
+precision = 2
