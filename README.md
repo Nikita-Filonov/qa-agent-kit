@@ -3,6 +3,7 @@
 🧪 Skills, MCP configurations and project instructions for QA automation.
 
 [![CI](https://github.com/Nikita-Filonov/qa-agent-kit/actions/workflows/checks.yml/badge.svg)](https://github.com/Nikita-Filonov/qa-agent-kit/actions/workflows/checks.yml)
+[![codecov](https://codecov.io/gh/Nikita-Filonov/qa-agent-kit/branch/main/graph/badge.svg)](https://codecov.io/gh/Nikita-Filonov/qa-agent-kit)
 [![License](https://img.shields.io/github/license/Nikita-Filonov/qa-agent-kit)](./LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Nikita-Filonov/qa-agent-kit?style=social)](https://github.com/Nikita-Filonov/qa-agent-kit/stargazers)
 
@@ -22,7 +23,8 @@ _Made with ❤️ by [@NikitaFilonov](https://t.me/sound_right)_
 ## ✨ About
 
 **QA Agent Kit** gives coding agents reusable workflows and project conventions for test automation.
-Supports **Codex**, **Cursor** and **Claude Code**, with **Python** and **Go** skills.
+Supports **Codex**, **Cursor**, **Claude Code**, **GigaCode CLI** and **Qwen Code**,
+with **Python** and **Go** skills.
 
 - **Skills** — analyze projects, design scenarios, write, review and debug tests.
 - **MCP** — connect browser tools, documentation and project context.
@@ -53,8 +55,8 @@ uv run qa-agent-kit mcp install playwright --project ../python-tests
 uv run qa-agent-kit agents init --language python --project ../python-tests
 ```
 
-Python and Codex are the defaults. Use `--agent cursor` or `--agent claude-code` for skills and MCP;
-see [client setup](./mcp/README.md#-connect-your-agent) for commands and configuration paths.
+Python and Codex are the defaults. Select another client with `--agent`;
+see [client setup](./mcp/README.md#-connect-your-agent) for names, commands and configuration paths.
 Playwright needs Node.js and a browser; see [server setup](./docs/mcp/playwright/README.md).
 
 Use `--dry-run` to preview changes. Existing edits are preserved. Adapt the generated
@@ -65,7 +67,7 @@ Use `--dry-run` to preview changes. Existing edits are preserved. Adapt the gene
 ## 📘 Documentation
 
 - [Skills](./docs/skills/README.md) — bundles, individual skills and installation.
-- [MCP](./mcp/README.md) — connect Codex, Cursor or Claude Code.
+- [MCP](./mcp/README.md) — available servers and client setup.
 - [Project instructions](./agents/README.md) — shared and language-specific rules.
 - [Prompts](./prompts/README.md) — ready-to-use testing tasks.
 - [CLI](./docs/cli/README.md) — commands and options.
