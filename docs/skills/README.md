@@ -8,9 +8,9 @@ Each skill contains its instructions and references.
 ## 🚀 Installation
 
 ```bash
-uv run qa-agent-kit skills list
-uv run qa-agent-kit skills install --project ../python-tests
-uv run qa-agent-kit skills install --skill qa-review-tests --project ../python-tests
+qa-agent-kit skills list
+qa-agent-kit skills install
+qa-agent-kit skills install --skill qa-review-tests
 ```
 
 Python is the default bundle. Use `--language go` for Go, or repeat `--skill` to select individual skills.
@@ -35,7 +35,7 @@ for every group.
 Select the client with `--agent`:
 
 ```bash
-uv run qa-agent-kit skills install --agent cursor --project ../python-tests
+qa-agent-kit skills install --agent cursor
 ```
 
 | Agent           | `--agent`     | Project directory   |
@@ -53,6 +53,6 @@ See [prompts](../../prompts/README.md) for examples.
 
 ## ➕ Add a skill
 
-Create `skills/<language>/<name>/SKILL.md` with `name` and `description` in YAML frontmatter.
+In the kit repository, create `skills/<language>/<name>/SKILL.md` with `name` and `description` in YAML frontmatter.
 Use a unique name, bundle its references and include a license. Follow a neighboring skill's structure.
 New language groups are discovered automatically.

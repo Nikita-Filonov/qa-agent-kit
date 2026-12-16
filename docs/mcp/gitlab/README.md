@@ -8,8 +8,8 @@ provides project, issue, merge request and CI context.
 ## 🚀 Connection
 
 ```bash
-uv run qa-agent-kit mcp install gitlab \
-  --url https://gitlab.com/api/v4/mcp --project ../python-tests
+qa-agent-kit mcp install gitlab \
+  --url https://gitlab.com/api/v4/mcp
 ```
 
 For self-managed GitLab, replace the hostname with your instance and keep the `/api/v4/mcp` path.

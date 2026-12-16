@@ -1,10 +1,10 @@
 # ⚙️ CLI
 
-Run commands from the kit directory after `uv sync`.
+After [installation](../../README.md#-installation), run commands in your test project's directory.
 
 ```bash
-uv run qa-agent-kit --help
-uv run qa-agent-kit mcp install --help
+qa-agent-kit --help
+qa-agent-kit mcp install --help
 ```
 
 ---
@@ -33,7 +33,13 @@ uv run qa-agent-kit mcp install --help
 | `skills install`                | `--skill NAME`    | Select an individual skill; repeat for multiple skills     |
 | `mcp install`                   | `--url URL`       | MCP endpoint for an instance-specific server               |
 
-Relative project paths are resolved from the current directory.
+To target another project:
+
+```bash
+qa-agent-kit skills install --project ./python-tests
+```
+
+Relative paths are resolved from the current directory.
 See [Skills](../skills/README.md), [MCP](../mcp/README.md) and
 [Project instructions](../agents/README.md) for available clients and languages.
 

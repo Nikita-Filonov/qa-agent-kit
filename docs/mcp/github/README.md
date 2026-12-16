@@ -8,7 +8,7 @@ context. The kit uses GitHub's remote read-only endpoint.
 ## 🚀 Connection
 
 ```bash
-uv run qa-agent-kit mcp install github --project ../python-tests
+qa-agent-kit mcp install github
 ```
 
 ---

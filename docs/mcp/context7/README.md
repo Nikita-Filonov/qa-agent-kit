@@ -7,7 +7,7 @@
 ## 🚀 Connection
 
 ```bash
-uv run qa-agent-kit mcp install context7 --project ../python-tests
+qa-agent-kit mcp install context7
 ```
 
 ---

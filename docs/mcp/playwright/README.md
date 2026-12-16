@@ -7,7 +7,7 @@ Browser automation using [Microsoft Playwright MCP](https://github.com/microsoft
 ## 🚀 Connection
 
 ```bash
-uv run qa-agent-kit mcp install playwright --project ../python-tests
+qa-agent-kit mcp install playwright
 ```
 
 ---

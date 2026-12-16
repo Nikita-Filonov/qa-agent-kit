@@ -8,7 +8,7 @@ inspection, debugging and performance tools.
 ## 🚀 Connection
 
 ```bash
-uv run qa-agent-kit mcp install chrome-devtools --project ../python-tests
+qa-agent-kit mcp install chrome-devtools
 ```
 
 ---

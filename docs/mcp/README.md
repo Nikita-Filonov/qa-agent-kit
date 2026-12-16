@@ -7,8 +7,8 @@ Connect your coding agent to browser tools, documentation and project services.
 ## 🚀 Connection
 
 ```bash
-uv run qa-agent-kit mcp list
-uv run qa-agent-kit mcp install playwright --project ../python-tests
+qa-agent-kit mcp list
+qa-agent-kit mcp install playwright
 ```
 
 Choose a server below for its requirements and authentication setup.
@@ -35,7 +35,7 @@ Choose a server below for its requirements and authentication setup.
 Codex is the default. Select another client with `--agent`:
 
 ```bash
-uv run qa-agent-kit mcp install playwright --agent cursor --project ../python-tests
+qa-agent-kit mcp install playwright --agent cursor
 ```
 
 | Agent                                                                              | `--agent`     | Project configuration     |
@@ -80,5 +80,5 @@ and pass the full MCP endpoint with `--url`. See [GitLab](./gitlab/README.md) fo
 
 ## ➕ Add a server
 
-Add `mcp/<name>.yaml` with a unique name and a setup page under `docs/mcp/<name>/`.
+In the kit repository, add `mcp/<name>.yaml` with a unique name and a setup page under `docs/mcp/<name>/`.
 Link the page in the server table above. The CLI discovers new definitions automatically.

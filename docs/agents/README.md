@@ -7,8 +7,8 @@
 ## 🚀 Usage
 
 ```bash
-uv run qa-agent-kit agents list
-uv run qa-agent-kit agents init --project ../python-tests
+qa-agent-kit agents list
+qa-agent-kit agents init
 ```
 
 The command creates `AGENTS.md` from shared rules and Python conventions.
@@ -44,5 +44,5 @@ For Claude Code, add this import to your project's `CLAUDE.md`:
 
 ## ➕ Add a language
 
-Create `agents/<language>/AGENTS.md` with language-specific conventions, starting at a level-two heading.
+In the kit repository, create `agents/<language>/AGENTS.md` with language-specific conventions, starting at a level-two heading.
 Keep shared rules in `base/AGENTS.md`. The language becomes available through `--language` automatically.
