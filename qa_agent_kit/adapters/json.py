@@ -6,7 +6,7 @@ from qa_agent_kit.errors import KitError
 from qa_agent_kit.services.mcp.schema import MCPServerSchema
 
 
-def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
@@ -29,8 +29,8 @@ class JSONAdapter(AgentAdapter):
         return entry
 
     def merge_config(self, original: str | None, entries: dict[str, dict[str, Any]]) -> str:
-        document = self._parse_config(original)
-        current = self._get_servers(document)
+        document = _parse_config(original)
+        current = _get_servers(document)
         additions = new_entries(current, entries)
         if not additions and original is not None:
             return original
@@ -57,25 +57,25 @@ class JSONAdapter(AgentAdapter):
     def _variable(self, name: str) -> str:
         return "${" + self.environment_prefix + name + "}"
 
-    @staticmethod
-    def _parse_config(original: str | None) -> dict[str, Any]:
-        if original is None:
-            return {}
 
-        try:
-            document = json.loads(original, object_pairs_hook=unique_object)
-        except ValueError as error:
-            raise KitError(f"Cannot read MCP JSON configuration: {error}") from error
+def _parse_config(original: str | None) -> dict[str, Any]:
+    if original is None:
+        return {}
 
-        if not isinstance(document, dict):
-            raise KitError("MCP configuration must be a JSON object.")
+    try:
+        document = json.loads(original, object_pairs_hook=_unique_object)
+    except ValueError as error:
+        raise KitError(f"Cannot read MCP JSON configuration: {error}") from error
 
-        return document
+    if not isinstance(document, dict):
+        raise KitError("MCP configuration must be a JSON object.")
 
-    @staticmethod
-    def _get_servers(document: dict[str, Any]) -> dict[str, Any]:
-        servers = document.get("mcpServers", {})
-        if not isinstance(servers, dict):
-            raise KitError("mcpServers must be a JSON object.")
+    return document
 
-        return servers
+
+def _get_servers(document: dict[str, Any]) -> dict[str, Any]:
+    servers = document.get("mcpServers", {})
+    if not isinstance(servers, dict):
+        raise KitError("mcpServers must be a JSON object.")
+
+    return servers

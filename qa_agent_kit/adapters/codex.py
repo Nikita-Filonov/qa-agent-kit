@@ -30,8 +30,8 @@ class CodexAdapter(AgentAdapter):
         return entry
 
     def merge_config(self, original: str | None, entries: dict[str, dict[str, Any]]) -> str:
-        document = self._parse_config(original)
-        current = self._get_servers(document)
+        document = _parse_config(original)
+        current = _get_servers(document)
         additions = new_entries(current, entries)
         if not additions and original is not None:
             return original
@@ -43,17 +43,20 @@ class CodexAdapter(AgentAdapter):
 
         return tomlkit.dumps(document)
 
-    @staticmethod
-    def _parse_config(original: str | None) -> TOMLDocument:
-        try:
-            return tomlkit.parse(original) if original is not None else tomlkit.document()
-        except ParseError as error:
-            raise KitError(f"Cannot read Codex configuration: {error}") from error
 
-    @staticmethod
-    def _get_servers(document: TOMLDocument) -> MutableMapping[str, Any]:
-        servers = document.get("mcp_servers", {})
-        if not isinstance(servers, MutableMapping):
-            raise KitError("Codex mcp_servers must be a TOML table.")
+def _parse_config(original: str | None) -> TOMLDocument:
+    if original is None:
+        return tomlkit.document()
 
-        return servers
+    try:
+        return tomlkit.parse(original)
+    except ParseError as error:
+        raise KitError(f"Cannot read Codex configuration: {error}") from error
+
+
+def _get_servers(document: TOMLDocument) -> MutableMapping[str, Any]:
+    servers = document.get("mcp_servers", {})
+    if not isinstance(servers, MutableMapping):
+        raise KitError("Codex mcp_servers must be a TOML table.")
+
+    return servers
