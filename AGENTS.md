@@ -36,7 +36,7 @@ uv sync
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
-uv run pytest
+uv run pytest --cov --cov-report=term-missing
 ```
 
 Test installation, repeat runs, conflicts and configuration preservation. Update the relevant
