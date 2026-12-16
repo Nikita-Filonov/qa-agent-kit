@@ -1,0 +1,25 @@
+name: 🚀 Publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: 🧹 lint
+    uses: ./.github/workflows/reusable-lint.yml
+
+  test:
+    name: 🧪 test
+    needs: lint
+    uses: ./.github/workflows/reusable-test.yml
+    secrets: inherit
+
+  pypi:
+    name: 📦 pypi
+    needs: test
+    uses: ./.github/workflows/reusable-pypi.yml
+    secrets: inherit

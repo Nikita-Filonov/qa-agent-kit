@@ -1,4 +1,5 @@
 import os
+import stat
 from pathlib import Path
 
 import pytest
@@ -39,3 +40,13 @@ def test_symlinked_parent_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(KitError, match="symbolic link"):
         read_file(link / "config.json")
     assert list(real.iterdir()) == []
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX file permissions")
+def test_replacement_preserves_permissions(tmp_path: Path) -> None:
+    path = tmp_path / "config.toml"
+    path.write_bytes(b"original")
+    path.chmod(0o640)
+    write_file(path, b"updated", b"original")
+    assert path.read_bytes() == b"updated"
+    assert stat.S_IMODE(path.stat().st_mode) == 0o640

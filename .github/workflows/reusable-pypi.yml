@@ -1,0 +1,31 @@
+name: PyPI
+
+on:
+  workflow_call:
+    secrets:
+      PYPI_API_TOKEN:
+        required: true
+
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Check release version
+        run: test "$GITHUB_REF_NAME" = "v$(uv version --short)"
+      - name: Build distribution
+        run: uv build --no-sources
+      - name: Check distribution
+        run: uvx twine check --strict dist/*
+      - name: Publish to PyPI
+        run: uvx twine upload --non-interactive dist/*
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}

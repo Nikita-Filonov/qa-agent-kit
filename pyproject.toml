@@ -26,6 +26,7 @@ exclude = ["qa_agent_kit/tests"]
 skills = "qa_agent_kit/resources/skills"
 mcp = "qa_agent_kit/resources/mcp"
 agents = "qa_agent_kit/resources/agents"
+prompts = "qa_agent_kit/resources/prompts"
 
 [tool.hatch.build.targets.sdist]
 include = ["qa_agent_kit", "skills", "mcp", "agents", "prompts", "docs", "AGENTS.md", "README.md", "LICENSE", "pyproject.toml"]

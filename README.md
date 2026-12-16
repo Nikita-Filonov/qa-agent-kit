@@ -2,7 +2,7 @@
 
 🧪 Skills, MCP configurations and project instructions for QA automation.
 
-[![CI](https://github.com/Nikita-Filonov/qa-agent-kit/actions/workflows/checks.yml/badge.svg)](https://github.com/Nikita-Filonov/qa-agent-kit/actions/workflows/checks.yml)
+[![CI](https://github.com/Nikita-Filonov/qa-agent-kit/actions/workflows/workflow-test.yml/badge.svg)](https://github.com/Nikita-Filonov/qa-agent-kit/actions/workflows/workflow-test.yml)
 [![codecov](https://codecov.io/gh/Nikita-Filonov/qa-agent-kit/branch/main/graph/badge.svg)](https://codecov.io/gh/Nikita-Filonov/qa-agent-kit)
 [![License](https://img.shields.io/github/license/Nikita-Filonov/qa-agent-kit)](./LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Nikita-Filonov/qa-agent-kit?style=social)](https://github.com/Nikita-Filonov/qa-agent-kit/stargazers)

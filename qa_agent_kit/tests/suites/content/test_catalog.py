@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[4]
 
 
 def local_links(path: Path) -> list[Path]:
-    text = re.sub(r"```.*?```", "", path.read_text(), flags=re.DOTALL)
+    text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
     links = []
     for match in re.finditer(r"!?\[[^\]]*\]\(([^\s)]+)\)", text):
         url = urlsplit(match.group(1))
@@ -35,7 +35,7 @@ def test_skills_are_individually_installable() -> None:
     skills = SkillsService().list_skills()
     assert {s.language for s in skills} >= {"base", "python", "go"}
     for skill in skills:
-        parts = (skill.directory / "SKILL.md").read_text().split("---", 2)
+        parts = (skill.directory / "SKILL.md").read_text(encoding="utf-8").split("---", 2)
         assert len(parts) == 3 and not parts[0].strip()
         metadata = yaml.safe_load(parts[1])
         assert metadata["name"] == skill.name
@@ -84,7 +84,7 @@ def test_gitlab_connection_for_every_client(project: Path, adapter: AgentAdapter
     endpoint = "https://gitlab.example.com/api/v4/mcp"
     result = service.install(project, adapter, name="gitlab", url=endpoint)
     assert result.server == "gitlab"
-    original = result.path.read_text()
+    original = result.path.read_text(encoding="utf-8")
     document = tomllib.loads(original) if result.path.suffix == ".toml" else json.loads(original)
     servers = document.get("mcp_servers", document.get("mcpServers"))
     expected = {"url": endpoint}
@@ -96,4 +96,4 @@ def test_gitlab_connection_for_every_client(project: Path, adapter: AgentAdapter
 
     repeated = service.install(project, adapter, name="gitlab", url=endpoint)
     assert repeated.status is WriteStatus.UNCHANGED
-    assert result.path.read_text() == original
+    assert result.path.read_text(encoding="utf-8") == original

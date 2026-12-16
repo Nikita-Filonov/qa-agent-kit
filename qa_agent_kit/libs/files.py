@@ -90,7 +90,7 @@ def _temporary_file(path: Path, content: bytes, mode: int) -> Iterator[Path]:
     try:
         with os.fdopen(descriptor, "wb") as output:
             output.write(content)
-            os.fchmod(output.fileno(), mode)
+        os.chmod(temporary, mode)
         yield temporary
     finally:
         temporary.unlink(missing_ok=True)
