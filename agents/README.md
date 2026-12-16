@@ -1,10 +1,9 @@
 # 📝 Project Instructions
 
-Create one project `AGENTS.md` from shared rules and language conventions.
+Shared rules and language conventions for the project's `AGENTS.md`.
 
 ```bash
-uv run qa-agent-kit agents init --project ../my-tests
-uv run qa-agent-kit agents init --language go --project ../go-tests
+uv run qa-agent-kit agents init --language python --project ../python-tests
 ```
 
 ---
@@ -17,10 +16,5 @@ uv run qa-agent-kit agents init --language go --project ../go-tests
 | [python](./python/AGENTS.md) | Python architecture, fixtures, execution and tooling |
 | [go](./go/AGENTS.md)         | Go conventions and Axiom test organization           |
 
-Python is the default. The installer combines `base` with the selected language; use
-`--language base` for shared rules only. HTTP, gRPC, UI and other task workflows live in skills.
-
-Adapt the resulting file to your project's paths, tools and commands. Existing instructions
-are preserved. For Claude Code, add `@AGENTS.md` to the project's `CLAUDE.md`.
-
-See [project instruction documentation](../docs/agents/README.md) for details.
+See [project instruction documentation](../docs/agents/README.md) for composition, client setup
+and adding a language.
