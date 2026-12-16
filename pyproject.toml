@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "qa-agent-kit"
+name = "xqa-agent-kit"
 version = "0.1.0"
 description = "Skills, MCP servers and project instructions for QA engineers."
 readme = "README.md"
