@@ -19,6 +19,7 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 class JSONAdapter(AgentAdapter):
     environment_prefix = ""
     include_transport = False
+    remote_url_key = "url"
 
     def server_config(self, server: MCPServerSchema) -> dict[str, Any]:
         entry = self._build_connection(server)
@@ -39,7 +40,7 @@ class JSONAdapter(AgentAdapter):
         return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
     def _build_connection(self, server: MCPServerSchema) -> dict[str, Any]:
-        entry: dict[str, Any] = {"url": server.url}
+        entry: dict[str, Any] = {self.remote_url_key: server.url}
         if server.command is not None:
             entry = {"command": server.command, "args": server.args}
         if self.include_transport:
