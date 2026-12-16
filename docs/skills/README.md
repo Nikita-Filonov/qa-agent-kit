@@ -1,7 +1,7 @@
 # 🧩 Skills
 
-Skills guide the agent through a testing task. Each skill bundles its instructions and references
-and can be installed independently.
+Reusable workflows for analyzing projects, designing scenarios, writing, reviewing and debugging tests.
+Each skill contains its instructions and references.
 
 ---
 
@@ -10,11 +10,10 @@ and can be installed independently.
 ```bash
 uv run qa-agent-kit skills list
 uv run qa-agent-kit skills install --project ../python-tests
-uv run qa-agent-kit skills install --language python --agent cursor --project ../python-tests
-uv run qa-agent-kit skills install --skill qa-review-tests --agent claude-code --project ../python-tests
-uv run qa-agent-kit skills install --agent gigacode --project ../python-tests
-uv run qa-agent-kit skills install --agent qwen-code --project ../python-tests
+uv run qa-agent-kit skills install --skill qa-review-tests --project ../python-tests
 ```
+
+Python is the default bundle. Use `--language go` for Go, or repeat `--skill` to select individual skills.
 
 ---
 
@@ -26,32 +25,34 @@ uv run qa-agent-kit skills install --agent qwen-code --project ../python-tests
 | [python](../../skills/python) | UI, HTTP API, gRPC, WebSocket, isolated tests, load tests and CI       |
 | [go](../../skills/go)         | Axiom setup, HTTP API, gRPC, isolated tests, refactoring and CI        |
 
-Python is the default. Each language bundle includes `base`. Use `--language base` for shared
-workflows or `--language all` for every group. Repeat `--skill` to select exact names instead.
+Each language bundle includes `base`. Use `--language base` for shared workflows or `--language all`
+for every group.
 
 ---
 
-## 🔌 Client paths
+## 🔌 Clients
 
-| Agent | Project directory |
-| --- | --- |
-| Codex | `.agents/skills/` |
-| Cursor | `.cursor/skills/` |
-| Claude Code | `.claude/skills/` |
-| GigaCode CLI | `.gigacode/skills/` |
-| Qwen Code | `.qwen/skills/` |
+Select the client with `--agent`:
 
-Complete skill directories are copied. Identical installations are unchanged; a modified skill
-causes an error before copying. Review and merge local edits before reinstalling. Use `--dry-run`
-to preview the selection.
+```bash
+uv run qa-agent-kit skills install --agent cursor --project ../python-tests
+```
 
-Ask the agent to use a skill with concrete requirements and paths. See [prompts](../../prompts/README.md)
-for task examples.
+| Agent           | `--agent`     | Project directory   |
+|-----------------|---------------|---------------------|
+| Codex (default) | `codex`       | `.agents/skills/`   |
+| Cursor          | `cursor`      | `.cursor/skills/`   |
+| Claude Code     | `claude-code` | `.claude/skills/`   |
+| GigaCode CLI    | `gigacode`    | `.gigacode/skills/` |
+| Qwen Code       | `qwen-code`   | `.qwen/skills/`     |
+
+Ask the agent to use a skill with concrete requirements and paths.
+See [prompts](../../prompts/README.md) for examples.
 
 ---
 
 ## ➕ Add a skill
 
 Create `skills/<language>/<name>/SKILL.md` with `name` and `description` in YAML frontmatter.
-Use a unique name, bundle its references and include a license. Follow a neighboring skill's
-structure. New language groups are discovered automatically.
+Use a unique name, bundle its references and include a license. Follow a neighboring skill's structure.
+New language groups are discovered automatically.

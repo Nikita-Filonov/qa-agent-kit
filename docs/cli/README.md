@@ -15,36 +15,34 @@ uv run qa-agent-kit mcp install --help
 | --- | --- |
 | `skills list` | List skills and language groups |
 | `skills install` | Install a language bundle or selected skills |
-| `mcp list` | List servers |
+| `mcp list` | List MCP servers |
 | `mcp install NAME` | Add a server connection |
 | `agents list` | List instruction languages |
-| `agents init` | Create shared + Python project instructions |
+| `agents init` | Create project instructions |
 
 ---
 
 ## 🔧 Options
 
-All installation commands accept `--project PATH` (default: current directory) and `--dry-run`.
-The target project must exist. Relative paths are resolved from the current directory.
+| Commands | Option | Purpose |
+| --- | --- | --- |
+| All installation commands | `--project PATH` | Existing target project; defaults to the current directory |
+| All installation commands | `--dry-run` | Preview changes without writing |
+| `skills install`, `mcp install` | `--agent NAME` | Target client; defaults to `codex` |
+| `skills install`, `agents init` | `--language NAME` | Language; defaults to `python` |
+| `skills install` | `--skill NAME` | Select an individual skill; repeat for multiple skills |
+| `mcp install` | `--url URL` | MCP endpoint for an instance-specific server |
 
-| Commands                        | Option                      | Default                                  |
-|---------------------------------|-----------------------------|------------------------------------------|
-| `skills install`, `mcp install` | `--agent NAME`              | `codex`                                  |
-| `skills install`, `agents init` | `--language NAME`           | `python`, including shared content       |
-| `skills install`                | `--skill NAME` (repeatable) | Exact names instead of a language bundle |
-| `mcp install`                   | `--url URL`                 | Required for instance-specific servers   |
-
-Available clients: `codex`, `cursor`, `claude-code`, `gigacode`, `qwen-code`.
-See [client setup](../../mcp/README.md#-connect-your-agent) for configuration paths.
-
-`--language base` installs shared content only. `--language all` is available for skills;
-project instructions use one language at a time.
+Relative project paths are resolved from the current directory.
+See [Skills](../skills/README.md), [MCP](../mcp/README.md) and
+[Project instructions](../agents/README.md) for available clients and languages.
 
 ---
 
-## 📄 Results
+## 📄 Installation behavior
 
-Output reports `created`, `updated` or `unchanged`. A dry run prints planned changes without
-writing. Invalid selections or conflicts exit with code 1; invalid command syntax exits with
-code 2. Existing content is preserved on conflicts. Modified skills and project instructions
-require a manual merge before reinstalling.
+Commands report `created`, `updated` or `unchanged`. Repeating an identical installation leaves files unchanged.
+Existing skills and project instructions with local edits require a manual merge.
+MCP installation preserves other settings and stops if a same-named server has different settings.
+
+Invalid selections and conflicts exit with code 1; invalid command syntax exits with code 2.

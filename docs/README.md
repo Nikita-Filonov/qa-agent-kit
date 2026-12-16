@@ -1,15 +1,13 @@
 # 📘 QA Agent Kit Documentation
 
-Setup and reference for the kit's core components.
+Setup and examples for each component of the kit.
 
 ---
 
 ## 📂 Documentation Index
 
-- [Skills](./skills/README.md) — language bundles, individual skills and installation paths.
-- [MCP](./mcp/README.md) — YAML definitions, authentication and installation behavior.
-- [Project instructions](./agents/README.md) — compose `AGENTS.md` from shared and language rules.
+- [Skills](./skills/README.md) — language bundles, individual skills and client paths.
+- [MCP](./mcp/README.md) — servers, client setup and YAML configuration.
+- [Project instructions](./agents/README.md) — shared and language-specific rules in `AGENTS.md`.
+- [Prompts](../prompts/README.md) — starting points for testing tasks.
 - [CLI](./cli/README.md) — commands, options and installation behavior.
-- [Prompts](../prompts/README.md) — concrete starting points for testing tasks.
-
-Start with the [quick start](../README.md#-quick-start).

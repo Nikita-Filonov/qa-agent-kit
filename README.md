@@ -55,21 +55,15 @@ uv run qa-agent-kit mcp install playwright --project ../python-tests
 uv run qa-agent-kit agents init --language python --project ../python-tests
 ```
 
-Python and Codex are the defaults. Select another client with `--agent`;
-see [client setup](./mcp/README.md#-connect-your-agent) for names, commands and configuration paths.
-Playwright needs Node.js and a browser; see [server setup](./docs/mcp/playwright/README.md).
-
-Use `--dry-run` to preview changes. Existing edits are preserved. Adapt the generated
-[project instructions](./docs/agents/README.md), then choose a [task prompt](./prompts/README.md).
+Python and Codex are the defaults. Use `--agent` to select another client;
+see [Skills](./docs/skills/README.md) and [MCP](./docs/mcp/README.md) for setup.
 
 ---
 
 ## 📘 Documentation
 
 - [Skills](./docs/skills/README.md) — bundles, individual skills and installation.
-- [MCP](./mcp/README.md) — available servers and client setup.
-- [Project instructions](./agents/README.md) — shared and language-specific rules.
+- [MCP](./docs/mcp/README.md) — available servers and client setup.
+- [Project instructions](./docs/agents/README.md) — shared and language-specific rules.
 - [Prompts](./prompts/README.md) — ready-to-use testing tasks.
 - [CLI](./docs/cli/README.md) — commands and options.
-
-See the [documentation index](./docs/README.md) for all topics.
