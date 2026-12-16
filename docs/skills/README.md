@@ -12,6 +12,8 @@ uv run qa-agent-kit skills list
 uv run qa-agent-kit skills install --project ../python-tests
 uv run qa-agent-kit skills install --language python --agent cursor --project ../python-tests
 uv run qa-agent-kit skills install --skill qa-review-tests --agent claude-code --project ../python-tests
+uv run qa-agent-kit skills install --agent gigacode --project ../python-tests
+uv run qa-agent-kit skills install --agent qwen-code --project ../python-tests
 ```
 
 ---
@@ -31,11 +33,13 @@ workflows or `--language all` for every group. Repeat `--skill` to select exact 
 
 ## 🔌 Client paths
 
-| Agent       | Project directory |
-|-------------|-------------------|
-| Codex       | `.agents/skills/` |
-| Cursor      | `.cursor/skills/` |
+| Agent | Project directory |
+| --- | --- |
+| Codex | `.agents/skills/` |
+| Cursor | `.cursor/skills/` |
 | Claude Code | `.claude/skills/` |
+| GigaCode CLI | `.gigacode/skills/` |
+| Qwen Code | `.qwen/skills/` |
 
 Complete skill directories are copied. Identical installations are unchanged; a modified skill
 causes an error before copying. Review and merge local edits before reinstalling. Use `--dry-run`

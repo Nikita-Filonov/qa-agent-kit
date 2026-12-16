@@ -13,7 +13,7 @@ uv run qa-agent-kit mcp install gitlab \
 ```
 
 For self-managed GitLab, replace the hostname with your instance and keep the `/api/v4/mcp` path.
-Choose your client with `--agent codex`, `--agent cursor` or `--agent claude-code`.
+Choose your client with `--agent`; see [client setup](../../../mcp/README.md#-connect-your-agent).
 
 ---
 

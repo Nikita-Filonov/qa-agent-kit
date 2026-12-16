@@ -1,6 +1,6 @@
 # 🔌 MCP
 
-Connect **Codex**, **Cursor** or **Claude Code** to individual MCP servers.
+Connect your coding agent to individual MCP servers.
 Run from the kit directory after `uv sync`.
 
 ---
@@ -11,16 +11,21 @@ Run from the kit directory after `uv sync`.
 uv run qa-agent-kit mcp install playwright --agent codex --project ../python-tests
 uv run qa-agent-kit mcp install playwright --agent cursor --project ../python-tests
 uv run qa-agent-kit mcp install playwright --agent claude-code --project ../python-tests
+uv run qa-agent-kit mcp install playwright --agent gigacode --project ../python-tests
+uv run qa-agent-kit mcp install playwright --agent qwen-code --project ../python-tests
 ```
 
-| Agent       | Project configuration |
-|-------------|-----------------------|
-| Codex       | `.codex/config.toml`  |
-| Cursor      | `.cursor/mcp.json`    |
-| Claude Code | `.mcp.json`           |
+| Agent | `--agent` | Project configuration |
+| --- | --- | --- |
+| Codex | `codex` | `.codex/config.toml` |
+| Cursor | `cursor` | `.cursor/mcp.json` |
+| Claude Code | `claude-code` | `.mcp.json` |
+| [GigaCode CLI](https://gitverse.ru/docs/ai/ai-assistant-gigacode/gigacode-cli/mcp) | `gigacode` | `.gigacode/settings.json` |
+| [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/) | `qwen-code` | `.qwen/settings.json` |
 
 The installer converts the YAML definition to the client's format. Enable the connection in
 your client and complete any required login. Check the server's setup before connecting.
+Install the agent and configure its model separately. The GigaCode adapter targets GigaCode CLI.
 
 ---
 

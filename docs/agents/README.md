@@ -33,7 +33,9 @@ merge the relevant rules manually. `--dry-run` checks the selection and destinat
 
 ## 🔌 Agent setup
 
-Codex and Cursor read the project's `AGENTS.md`. For Claude Code, add this import to `CLAUDE.md`:
+Codex, Cursor, [GigaCode CLI](https://gitverse.ru/docs/ai/ai-assistant-gigacode/gigacode-cli/memory)
+and [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/) read the project's
+`AGENTS.md`. For Claude Code, add this import to `CLAUDE.md`:
 
 ```markdown
 @AGENTS.md

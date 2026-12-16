@@ -16,19 +16,20 @@ url: https://docs.example.com/mcp
 bearer_token_env: PROJECT_DOCS_TOKEN
 ```
 
-| Field | Purpose |
-| --- | --- |
-| `name`, `description` | Server identifier and text shown by `mcp list` |
-| `command`, `args` | Executable and arguments for a local server |
-| `url` | HTTP endpoint for a remote server |
-| `requires_url` | Require an instance endpoint through `--url` |
-| `bearer_token_env` | Environment variable containing the bearer token |
-| `header_env` | Header names mapped to environment variable names |
-| `enabled_tools` | Codex tool filter; omitted for Cursor and Claude Code |
+| Field                 | Purpose                                           |
+|-----------------------|---------------------------------------------------|
+| `name`, `description` | Server identifier and text shown by `mcp list`    |
+| `command`, `args`     | Executable and arguments for a local server       |
+| `url`                 | HTTP endpoint for a remote server                 |
+| `requires_url`        | Require an instance endpoint through `--url`      |
+| `bearer_token_env`    | Environment variable containing the bearer token  |
+| `header_env`          | Header names mapped to environment variable names |
+| `enabled_tools`       | Codex tool filter; omitted for other clients      |
 
 Choose a local command or a remote endpoint. For instance-specific services, set
 `requires_url: true` and pass the full MCP endpoint with `--url` during installation.
-See [GitLab setup](./gitlab/README.md) for an example.
+See [GitLab setup](./gitlab/README.md) for an example. Remote endpoints use Streamable HTTP;
+GigaCode CLI and Qwen Code receive `httpUrl`, while other clients receive `url`.
 
 ---
 

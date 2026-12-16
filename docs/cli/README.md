@@ -27,12 +27,15 @@ uv run qa-agent-kit mcp install --help
 All installation commands accept `--project PATH` (default: current directory) and `--dry-run`.
 The target project must exist. Relative paths are resolved from the current directory.
 
-| Commands                        | Option                               | Default                                  |
-|---------------------------------|--------------------------------------|------------------------------------------|
-| `skills install`, `mcp install` | `--agent codex\|cursor\|claude-code` | `codex`                                  |
-| `skills install`, `agents init` | `--language NAME`                    | `python`, including shared content       |
-| `skills install`                | `--skill NAME` (repeatable)          | Exact names instead of a language bundle |
-| `mcp install`                   | `--url URL`                          | Required for instance-specific servers   |
+| Commands                        | Option                      | Default                                  |
+|---------------------------------|-----------------------------|------------------------------------------|
+| `skills install`, `mcp install` | `--agent NAME`              | `codex`                                  |
+| `skills install`, `agents init` | `--language NAME`           | `python`, including shared content       |
+| `skills install`                | `--skill NAME` (repeatable) | Exact names instead of a language bundle |
+| `mcp install`                   | `--url URL`                 | Required for instance-specific servers   |
+
+Available clients: `codex`, `cursor`, `claude-code`, `gigacode`, `qwen-code`.
+See [client setup](../../mcp/README.md#-connect-your-agent) for configuration paths.
 
 `--language base` installs shared content only. `--language all` is available for skills;
 project instructions use one language at a time.

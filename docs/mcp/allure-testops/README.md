@@ -21,5 +21,5 @@ the agent environment to the complete authorization value: `api-token <your-toke
 The kit references that variable as the `Authorization` header without adding `Bearer`.
 
 Codex enables `testops_find_testcases`, `testops_find_testresults` and `testops_get_project`.
-Claude Code and Cursor do not receive that tool filter; use appropriate account permissions
+Other clients do not receive that tool filter; use appropriate account permissions
 and client tool settings. Availability depends on your TestOps version and instance setup.
