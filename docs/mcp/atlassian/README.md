@@ -8,7 +8,7 @@ and Confluence context to your agent.
 ## 🚀 Connection
 
 ```bash
-uv run qa-agent-kit mcp install atlassian --project ../my-tests
+uv run qa-agent-kit mcp install atlassian --project ../python-tests
 ```
 
 ---

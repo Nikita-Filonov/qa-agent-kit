@@ -9,7 +9,7 @@ for test cases and execution results in your TestOps instance.
 
 ```bash
 uv run qa-agent-kit mcp install allure-testops \
-  --url https://testops.example.com/api/mcp --project ../my-tests
+  --url https://testops.example.com/api/mcp --project ../python-tests
 ```
 
 ---

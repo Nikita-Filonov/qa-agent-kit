@@ -8,7 +8,7 @@ The kit uses `@playwright/mcp@0.0.87` in headless mode with an isolated browser 
 ## 🚀 Connection
 
 ```bash
-uv run qa-agent-kit mcp install playwright --project ../my-tests
+uv run qa-agent-kit mcp install playwright --project ../python-tests
 ```
 
 ---

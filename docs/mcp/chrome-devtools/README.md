@@ -9,7 +9,7 @@ uses headless mode with usage statistics and performance CrUX requests disabled.
 ## 🚀 Connection
 
 ```bash
-uv run qa-agent-kit mcp install chrome-devtools --project ../my-tests
+uv run qa-agent-kit mcp install chrome-devtools --project ../python-tests
 ```
 
 ---

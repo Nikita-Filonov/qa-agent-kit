@@ -8,7 +8,7 @@ Allure Report integration and reporting.
 ## 🚀 Connection
 
 ```bash
-uv run qa-agent-kit mcp install allure --project ../my-tests
+uv run qa-agent-kit mcp install allure --project ../python-tests
 ```
 
 ---
