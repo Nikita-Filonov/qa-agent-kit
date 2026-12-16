@@ -1,0 +1,119 @@
+import json
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from qa_agent_kit.adapters.base import AgentAdapter
+from qa_agent_kit.adapters.codex import CodexAdapter
+from qa_agent_kit.adapters.cursor import CursorAdapter
+from qa_agent_kit.errors import KitError
+from qa_agent_kit.libs.files import WriteStatus
+from qa_agent_kit.services.mcp.service import MCPService
+
+
+def test_install_and_repeat(mcp_service: MCPService, project: Path, adapter: AgentAdapter) -> None:
+    result = mcp_service.install(project, adapter, preset="starter")
+    assert result.status is WriteStatus.CREATED
+    original = result.path.read_bytes()
+    repeated = mcp_service.install(project, adapter, preset="starter")
+    assert repeated.status is WriteStatus.UNCHANGED
+    assert result.path.read_bytes() == original
+    data = (
+        tomllib.loads(original.decode()) if result.path.suffix == ".toml" else json.loads(original)
+    )
+    servers = data.get("mcp_servers", data.get("mcpServers"))
+    assert set(servers) == {"browser", "docs"}
+    assert servers["browser"]["command"] == "node"
+
+
+def test_merge_preserves_toml_settings_and_comments(mcp_service: MCPService, project: Path) -> None:
+    path = project / ".codex/config.toml"
+    path.parent.mkdir()
+    path.write_text(
+        '# User preferences\nmodel = "custom-model" # keep this\n\n[mcp_servers.existing]\ncommand="custom"\n'
+    )
+    result = mcp_service.install(project, CodexAdapter(), name="docs")
+    assert result.status is WriteStatus.UPDATED
+    text = path.read_text()
+    assert "# User preferences" in text and "# keep this" in text
+    data = tomllib.loads(text)
+    assert data["model"] == "custom-model"
+    assert data["mcp_servers"]["existing"] == {"command": "custom"}
+    assert data["mcp_servers"]["docs"]["bearer_token_env_var"] == "DOCS_TOKEN"
+
+
+def test_merge_preserves_json_settings_and_env_references(
+    mcp_service: MCPService,
+    project: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    adapter = CursorAdapter()
+    path = project / adapter.mcp_path
+    path.parent.mkdir()
+    path.write_text(
+        json.dumps({"custom": {"keep": True}, "mcpServers": {"existing": {"command": "custom"}}})
+    )
+    monkeypatch.setenv("DOCS_TOKEN", "never-write-this-value")
+    mcp_service.install(project, adapter, name="docs")
+    data = json.loads(path.read_text())
+    assert data["custom"] == {"keep": True}
+    assert data["mcpServers"]["existing"] == {"command": "custom"}
+    assert data["mcpServers"]["docs"]["headers"]["Authorization"] == "Bearer ${env:DOCS_TOKEN}"
+    assert "never-write-this-value" not in path.read_text()
+
+
+def test_preset_conflict_keeps_original_bytes(mcp_service: MCPService, project: Path) -> None:
+    path = project / ".codex/config.toml"
+    path.parent.mkdir()
+    original = b'[mcp_servers.docs]\nurl="https://different.example/mcp"\n'
+    path.write_bytes(original)
+    with pytest.raises(KitError, match="different settings"):
+        mcp_service.install(project, CodexAdapter(), preset="starter")
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    "content", ['{"mcpServers": []}', '{"mcpServers":{},"mcpServers":{}}', "{broken"]
+)
+def test_invalid_config_is_never_replaced(
+    mcp_service: MCPService, project: Path, content: str
+) -> None:
+    path = project / ".cursor/mcp.json"
+    path.parent.mkdir()
+    path.write_text(content)
+    with pytest.raises(KitError):
+        mcp_service.install(project, CursorAdapter(), name="browser")
+    assert path.read_text() == content
+
+
+def test_instance_endpoint_is_explicit(mcp_service: MCPService, project: Path) -> None:
+    with pytest.raises(KitError, match="needs --url"):
+        mcp_service.install(project, CodexAdapter(), name="instance")
+    assert list(project.iterdir()) == []
+    result = mcp_service.install(
+        project, CodexAdapter(), name="instance", url="https://example.com/api/mcp"
+    )
+    server = tomllib.loads(result.path.read_text())["mcp_servers"]["instance"]
+    assert server["url"] == "https://example.com/api/mcp"
+    assert server["env_http_headers"] == {"Authorization": "INSTANCE_TOKEN"}
+
+
+def test_dry_run_leaves_no_config(mcp_service: MCPService, project: Path) -> None:
+    result = mcp_service.install(project, CodexAdapter(), name="browser", dry_run=True)
+    assert result.status is WriteStatus.CREATED
+    assert list(project.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    "name,preset", [(None, None), ("browser", "starter"), ("missing", None), (None, "missing")]
+)
+def test_invalid_selection_has_no_side_effects(
+    mcp_service: MCPService,
+    project: Path,
+    name: str | None,
+    preset: str | None,
+) -> None:
+    with pytest.raises(KitError):
+        mcp_service.install(project, CodexAdapter(), name=name, preset=preset)
+    assert list(project.iterdir()) == []
