@@ -1,5 +1,9 @@
 # QA Agent Kit
 
+<p align="center">
+  <img src="./docs/assets/logo.png" alt="QA Agent Kit logo" width="220" />
+</p>
+
 🧪 Skills, MCP configurations and project instructions for QA automation.
 
 [![CI](https://github.com/Nikita-Filonov/qa-agent-kit/actions/workflows/workflow-test.yml/badge.svg)](https://github.com/Nikita-Filonov/qa-agent-kit/actions/workflows/workflow-test.yml)
