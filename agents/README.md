@@ -1,6 +1,6 @@
 # 📝 Project Instructions
 
-Each language has an `AGENTS.md` for project context and an optional `agents.yaml` for rule selection.
+Each language requires `AGENTS.md` for project context and `agents.yaml` for rule selection.
 
 | Group  | Context                         | Sections                            |
 | ------ | ------------------------------- | ----------------------------------- |

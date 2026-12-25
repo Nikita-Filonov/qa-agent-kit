@@ -18,8 +18,8 @@ def load_manifest(directory: Path) -> SkillManifestSchema:
     if path.is_symlink():
         raise KitError(f"Skills cannot contain symbolic links: {path}")
 
-    if not path.exists():
-        return SkillManifestSchema()
+    if not path.is_file():
+        raise KitError(f"Missing skill manifest: {path}")
 
     try:
         return SkillManifestSchema.model_validate(load_yaml(path))

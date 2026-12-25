@@ -243,3 +243,51 @@ def test_unresolvable_home_reports_cli_error(
 
     assert result.exit_code == 1
     assert "Cannot resolve project directory" in result.output
+
+
+@pytest.mark.parametrize("dry_run", [False, True], ids=["install", "dry-run"])
+@pytest.mark.parametrize(
+    ("command", "manifest"),
+    [
+        (["skills", "install"], "skills/python/python-write-ui-tests/skill.yaml"),
+        (["agents", "init"], "agents/base/agents.yaml"),
+        (["agents", "init"], "agents/python/agents.yaml"),
+        (["agents", "init", "--language", "go"], "agents/go/agents.yaml"),
+    ],
+)
+def test_missing_manifest_stops_installation(
+    cli_runner: CliRunner,
+    catalog: Path,
+    project: Path,
+    command: list[str],
+    manifest: str,
+    dry_run: bool,
+) -> None:
+    path = catalog / manifest
+    path.unlink()
+    args = [*command, "--project", str(project)]
+    if dry_run:
+        args.append("--dry-run")
+
+    result = cli_runner.invoke(app, args)
+
+    assert result.exit_code == 1, result.output
+    assert str(path) in result.output
+    assert "Traceback" not in result.output
+    assert not list(project.iterdir())
+
+
+@pytest.mark.parametrize(
+    ("args", "hint"),
+    [
+        (["skills", "install", "--skill", "unknown"], "skills list"),
+        (["mcp", "install", "unknown"], "mcp list"),
+    ],
+)
+def test_unknown_name_suggests_the_matching_list_command(
+    cli_runner: CliRunner, args: list[str], hint: str
+) -> None:
+    result = cli_runner.invoke(app, args)
+
+    assert result.exit_code == 1
+    assert hint in result.output

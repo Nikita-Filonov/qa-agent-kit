@@ -12,7 +12,6 @@ def test_context_precedes_ordered_sections(
     catalog: Path, agents_service: AgentsService, project: Path
 ) -> None:
     standards = catalog / "standards"
-    standards.mkdir()
     (standards / "setup.md").write_text(
         "---\nrules: [Prepare data., Capture its ID.]\n---\n# Setup"
     )
@@ -49,7 +48,6 @@ def test_conflicts_across_manifests_prevent_writes(
     catalog: Path, agents_service: AgentsService, project: Path, title: str, rule: str, error: str
 ) -> None:
     standards = catalog / "standards"
-    standards.mkdir()
     (standards / "users.md").write_text("---\nrules: [Create user.]\n---\n")
     (standards / "fixtures.md").write_text(f"---\nrules: [{rule}]\n---\n")
     (catalog / "agents/base/agents.yaml").write_text(

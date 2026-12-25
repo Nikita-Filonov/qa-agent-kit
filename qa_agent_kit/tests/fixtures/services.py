@@ -24,7 +24,7 @@ def skills_service(catalog: Path) -> SkillsService:
 
 @pytest.fixture
 def skill(skills_service: SkillsService) -> Skill:
-    return skills_service.catalog.select(names=[SkillName.PYTHON_WRITE_API_TESTS])[0]
+    return skills_service.list_skills(names=[SkillName.PYTHON_WRITE_API_TESTS])[0]
 
 
 @pytest.fixture

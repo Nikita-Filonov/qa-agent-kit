@@ -1,11 +1,10 @@
 import os
-from collections.abc import Iterable
 from contextlib import ExitStack, suppress
 from pathlib import Path
 
 from qa_agent_kit.errors import KitError
 from qa_agent_kit.libs.files.files import staged_file
-from qa_agent_kit.libs.files.paths import validate_directory
+from qa_agent_kit.libs.files.paths import validate_directory, validate_relative_path
 
 
 def project_directory(path: Path) -> Path:
@@ -22,7 +21,9 @@ def project_directory(path: Path) -> Path:
 
 
 def write_directory(directory: Path, files: dict[Path, bytes], *, rollback: ExitStack) -> None:
-    _validate_file_paths(files)
+    for path in files:
+        validate_relative_path(path)
+
     validate_directory(directory)
 
     directory.mkdir(parents=True)
@@ -36,12 +37,6 @@ def write_directory(directory: Path, files: dict[Path, bytes], *, rollback: Exit
             identity = temporary.stat()
             os.link(temporary, path)
             rollback.callback(_remove_unchanged, path, identity, content)
-
-
-def _validate_file_paths(paths: Iterable[Path]) -> None:
-    for path in paths:
-        if not path.parts or path.anchor or ".." in path.parts:
-            raise KitError(f"Invalid file path: {path}")
 
 
 def _create_parents(directory: Path, relative: Path, rollback: ExitStack) -> None:

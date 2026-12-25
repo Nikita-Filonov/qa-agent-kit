@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from qa_agent_kit import config
 from qa_agent_kit.errors import KitError
 from qa_agent_kit.libs.files.directories import project_directory
 from qa_agent_kit.libs.files.files import FileUpdate, WriteStatus, read_file
@@ -19,10 +18,9 @@ class InstructionsInstallation:
 
 
 class AgentsService:
-    def __init__(self, root: Path | None = None) -> None:
-        root = root or config.CONTENT_ROOT
-        self.directory = root / "agents"
-        self.builder = AgentsBuilder(root)
+    def __init__(self, root: Path) -> None:
+        self._directory = root / "agents"
+        self._builder = AgentsBuilder(root)
 
     def list_languages(self) -> list[ProjectInstructions]:
         return [self._instructions(language) for language in Language]
@@ -34,14 +32,14 @@ class AgentsService:
         dry_run: bool = False,
     ) -> InstructionsInstallation:
         instructions = [self._instructions(group) for group in language.groups]
-        content = self.builder.build(instructions)
+        content = self._builder.build(instructions)
 
         update = _prepare_update(project, content)
         status = update.apply(dry_run=dry_run)
         return InstructionsInstallation(path=update.path, status=status)
 
     def _instructions(self, language: Language) -> ProjectInstructions:
-        path = self.directory / language / INSTRUCTIONS
+        path = self._directory / language / INSTRUCTIONS
         if not path.is_file():
             raise KitError(f"{language.title()} project instructions are missing: {path}")
 

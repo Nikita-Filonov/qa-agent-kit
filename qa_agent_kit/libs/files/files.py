@@ -32,9 +32,15 @@ class FileUpdate:
         return WriteStatus.UPDATED
 
     def apply(self, *, dry_run: bool = False) -> WriteStatus:
+        status = self.status
         if dry_run:
-            return self.status
-        return write_file(self.path, self.content, self.previous)
+            return status
+
+        _validate_unchanged(self.path, self.previous)
+        if status is not WriteStatus.UNCHANGED:
+            _write_file(self)
+
+        return status
 
 
 def read_file(path: Path) -> bytes | None:
@@ -50,21 +56,17 @@ def read_file(path: Path) -> bytes | None:
     return path.read_bytes()
 
 
-def write_file(path: Path, content: bytes, previous: bytes | None) -> WriteStatus:
-    _validate_unchanged(path, previous)
-    if previous == content:
-        return WriteStatus.UNCHANGED
-
+def _write_file(update: FileUpdate) -> None:
+    path = update.path
     path.parent.mkdir(parents=True, exist_ok=True)
-    mode = stat.S_IMODE(path.stat().st_mode) if previous is not None else 0o600
-    with staged_file(path, content, mode) as temporary:
-        if previous is None:
-            _validate_unchanged(path, previous)
+    mode = stat.S_IMODE(path.stat().st_mode) if update.previous is not None else 0o600
+
+    with staged_file(path, update.content, mode) as temporary:
+        if update.previous is None:
+            _validate_unchanged(path, update.previous)
             os.link(temporary, path)
         else:
-            _replace_unchanged(path, temporary, previous)
-
-    return WriteStatus.CREATED if previous is None else WriteStatus.UPDATED
+            _replace_unchanged(path, temporary, update.previous)
 
 
 def _replace_unchanged(path: Path, temporary: Path, previous: bytes) -> None:

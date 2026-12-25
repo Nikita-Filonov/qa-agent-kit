@@ -3,6 +3,8 @@ from typing import Annotated
 
 import typer
 
+from qa_agent_kit import config
+from qa_agent_kit.cli.arguments import parse_language
 from qa_agent_kit.cli.output import command_errors, show_installation
 from qa_agent_kit.models.languages import DEFAULT_LANGUAGE, Language
 from qa_agent_kit.services.agents.service import AgentsService
@@ -14,7 +16,7 @@ app = typer.Typer(help="Create project instructions by language.", no_args_is_he
 def list_languages() -> None:
     """Show available instruction languages."""
     with command_errors():
-        for instructions in AgentsService().list_languages():
+        for instructions in AgentsService(config.CONTENT_ROOT).list_languages():
             typer.echo(instructions.language)
 
 
@@ -28,8 +30,8 @@ def init_agents(
 ) -> None:
     """Create AGENTS.md from base rules and the selected language."""
     with command_errors():
-        result = AgentsService().init(
-            project=project, language=Language.parse(language), dry_run=dry_run
+        result = AgentsService(config.CONTENT_ROOT).init(
+            project=project, language=parse_language(language), dry_run=dry_run
         )
         show_installation(result.path, result.status, dry_run)
 

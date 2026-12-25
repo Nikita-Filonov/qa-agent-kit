@@ -7,7 +7,7 @@ import pytest
 
 from qa_agent_kit.errors import KitError
 from qa_agent_kit.libs.files.directories import write_directory
-from qa_agent_kit.libs.files.files import read_file, write_file
+from qa_agent_kit.libs.files.files import FileUpdate, read_file
 from qa_agent_kit.tests.files import directory_files
 
 
@@ -22,7 +22,7 @@ def test_replacement_failure_preserves_original(
 
     monkeypatch.setattr(os, "replace", fail)
     with pytest.raises(OSError, match="Disk error"):
-        write_file(path, b"updated", b"original")
+        FileUpdate(path, b"updated", b"original").apply()
     assert path.read_bytes() == b"original"
     assert list(tmp_path.iterdir()) == [path]
 
@@ -31,7 +31,7 @@ def test_changed_file_is_preserved(tmp_path: Path) -> None:
     path = tmp_path / "config.json"
     path.write_bytes(b"new user edit")
     with pytest.raises(KitError, match="File changed"):
-        write_file(path, b"our update", b"old version")
+        FileUpdate(path, b"our update", b"old version").apply()
     assert path.read_bytes() == b"new user edit"
 
 
@@ -57,7 +57,7 @@ def test_symlinked_config_is_rejected(tmp_path: Path) -> None:
         pytest.skip("Windows requires permission to create symlinks")
 
     with pytest.raises(KitError, match="Refusing to replace a symbolic link"):
-        write_file(link, b"updated", b"existing config")
+        FileUpdate(link, b"updated", b"existing config").apply()
 
     assert link.is_symlink()
     assert original.read_bytes() == b"existing config"
@@ -75,7 +75,7 @@ def test_concurrent_creation_preserves_new_file(
 
     monkeypatch.setattr(os, "link", create_competing_config)
     with pytest.raises(FileExistsError):
-        write_file(path, b"our config", previous=None)
+        FileUpdate(path, b"our config", previous=None).apply()
 
     assert path.read_bytes() == b"created by another process"
     assert list(tmp_path.iterdir()) == [path]
@@ -86,7 +86,7 @@ def test_replacement_preserves_permissions(tmp_path: Path) -> None:
     path = tmp_path / "config.toml"
     path.write_bytes(b"original")
     path.chmod(0o640)
-    write_file(path, b"updated", b"original")
+    FileUpdate(path, b"updated", b"original").apply()
     assert path.read_bytes() == b"updated"
     assert stat.S_IMODE(path.stat().st_mode) == 0o640
 
@@ -148,13 +148,25 @@ def test_concurrent_replacements_cannot_both_report_success(
     def compete_before_replace(source: Path, destination: Path) -> None:
         monkeypatch.setattr(os, "replace", replace)
         with pytest.raises(KitError, match="in progress"):
-            write_file(path, b"second update", previous=b"original")
+            FileUpdate(path, b"second update", previous=b"original").apply()
         replace(source, destination)
 
     monkeypatch.setattr(os, "replace", compete_before_replace)
-    write_file(path, b"first update", previous=b"original")
+    FileUpdate(path, b"first update", previous=b"original").apply()
 
     assert path.read_bytes() == b"first update"
     assert list(tmp_path.iterdir()) == [path]
-    write_file(path, b"second update", previous=b"first update")
+    FileUpdate(path, b"second update", previous=b"first update").apply()
     assert path.read_bytes() == b"second update"
+
+
+def test_unchanged_plan_still_detects_concurrent_edits(tmp_path: Path) -> None:
+    path = tmp_path / "config.toml"
+    path.write_bytes(b"original")
+    update = FileUpdate(path, content=b"original", previous=read_file(path))
+    path.write_bytes(b"user change")
+
+    with pytest.raises(KitError, match="File changed"):
+        update.apply()
+
+    assert path.read_bytes() == b"user change"

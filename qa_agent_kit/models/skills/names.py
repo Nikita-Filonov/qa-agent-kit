@@ -1,21 +1,4 @@
-from __future__ import annotations
-
-from collections.abc import Sequence
 from enum import StrEnum, unique
-from typing import Self
-
-from qa_agent_kit.errors import KitError
-from qa_agent_kit.models.languages import Language
-
-
-class SkillSelection(StrEnum):
-    ALL = "all"
-
-    @classmethod
-    def parse(cls, value: str) -> Language | SkillSelection:
-        if value == cls.ALL:
-            return cls.ALL
-        return Language.parse(value)
 
 
 @unique
@@ -41,11 +24,3 @@ class SkillName(StrEnum):
     PYTHON_WRITE_LOAD_TESTS = "python-write-load-tests"
     PYTHON_WRITE_UI_TESTS = "python-write-ui-tests"
     PYTHON_WRITE_WEBSOCKET_TESTS = "python-write-websocket-tests"
-
-    @classmethod
-    def parse_many(cls, values: Sequence[str]) -> list[Self]:
-        unknown = set(values).difference(cls)
-        if unknown:
-            raise KitError(f"Unknown skills: {', '.join(sorted(unknown))}. Run 'skills list'.")
-
-        return [cls(value) for value in values]

@@ -136,7 +136,7 @@ def test_installed_skills(
     args = ["skills", "install", "--agent", agent, "--language", language]
     _run_cli(installed_package, project, args)
     builder = SkillBuilder(ROOT)
-    skills = SkillsService(ROOT).catalog.select(language)
+    skills = SkillsService(ROOT).list_skills(groups=language.groups)
     assert {p.name for p in (project / adapter.skills_directory).iterdir()} == {
         s.name for s in skills
     }
@@ -153,6 +153,10 @@ def test_installed_instructions(
 ) -> None:
     local = AgentsService(ROOT).init(tmp_path, language)
     args = ["agents", "init", "--language", language]
+
+    preview = _run_cli(installed_package, project, [*args, "--dry-run"])
+    assert "dry-run: created" in preview
+    assert not list(project.iterdir())
 
     _run_cli(installed_package, project, args)
 
@@ -211,7 +215,7 @@ def test_manifest_round_trip(
 ) -> None:
     adapter = get_adapter(AgentType.CODEX)
     [local] = SkillsService(sample_source).install(
-        project, adapter, names=[SkillName.PYTHON_WRITE_API_TESTS]
+        project, adapter.skills_directory, names=[SkillName.PYTHON_WRITE_API_TESTS]
     )
 
     destination = tmp_path / kind
@@ -256,6 +260,6 @@ def test_individual_skill_from_archive(
     _run_cli(installed_package, project, args)
     directory = project / ".agents/skills"
     assert list(directory.iterdir()) == [directory / name]
-    [skill] = SkillsService(ROOT).catalog.select(names=[name])
+    [skill] = SkillsService(ROOT).list_skills(names=[name])
     assert directory_files(directory / name) == SkillBuilder(ROOT).build(skill)
     assert "unchanged" in _run_cli(installed_package, project, args)

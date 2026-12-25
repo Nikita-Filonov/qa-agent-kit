@@ -1,13 +1,13 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from qa_agent_kit import config
 from qa_agent_kit.adapters.base import AgentAdapter
 from qa_agent_kit.libs.files.directories import project_directory
 from qa_agent_kit.libs.files.files import FileUpdate, WriteStatus, read_file
 from qa_agent_kit.models.mcp.connection import MCPConnection
 from qa_agent_kit.models.mcp.names import MCPServerName
-from qa_agent_kit.services.mcp.catalog import MCPCatalog
+from qa_agent_kit.services.mcp.catalog import load_definition, resolve_connection
+from qa_agent_kit.services.mcp.schema import MCPDefinition
 
 
 @dataclass(frozen=True)
@@ -18,8 +18,11 @@ class MCPInstallation:
 
 
 class MCPService:
-    def __init__(self, root: Path | None = None) -> None:
-        self.catalog = MCPCatalog((root or config.CONTENT_ROOT) / "mcp")
+    def __init__(self, root: Path) -> None:
+        self._directory = root / "mcp"
+
+    def list_servers(self) -> list[MCPDefinition]:
+        return [load_definition(self._directory, name) for name in MCPServerName]
 
     def install(
         self,
@@ -29,7 +32,8 @@ class MCPService:
         url: str | None = None,
         dry_run: bool = False,
     ) -> MCPInstallation:
-        server = self.catalog.get_server(name, url=url)
+        definition = load_definition(self._directory, name)
+        server = resolve_connection(definition, url)
         update = _prepare_config(project, adapter, server)
 
         status = update.apply(dry_run=dry_run)

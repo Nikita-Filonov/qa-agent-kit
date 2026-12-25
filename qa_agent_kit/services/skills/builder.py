@@ -1,20 +1,27 @@
 from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
 from pathlib import Path
 
 from qa_agent_kit.errors import KitError
-from qa_agent_kit.models.skills.model import Skill, SkillSource
+from qa_agent_kit.models.skills.model import Skill
 from qa_agent_kit.services.skills.manifest import MANIFEST, load_manifest, manifest_files
 from qa_agent_kit.services.skills.schema import SkillFileSchema, SkillManifestSchema
 from qa_agent_kit.services.skills.sources import is_excluded, source_files
 
 
+@dataclass(frozen=True, kw_only=True)
+class _SkillSource:
+    source: Path
+    target: Path
+
+
 class SkillBuilder:
     def __init__(self, root: Path) -> None:
-        self.root = root
+        self._root = root
 
     def build(self, skill: Skill) -> dict[Path, bytes]:
+        manifest = load_manifest(skill.directory)
         try:
-            manifest = load_manifest(skill.directory)
             sources = self._collect_sources(skill.directory, manifest)
             files = _index_sources(sources)
 
@@ -27,26 +34,26 @@ class SkillBuilder:
 
     def _collect_sources(
         self, directory: Path, manifest: SkillManifestSchema
-    ) -> Iterator[SkillSource]:
-        for source in source_files(self.root, directory.relative_to(self.root)):
+    ) -> Iterator[_SkillSource]:
+        for source in source_files(self._root, directory.relative_to(self._root)):
             if source != directory / MANIFEST:
-                yield SkillSource(source=source, target=source.relative_to(directory))
+                yield _SkillSource(source=source, target=source.relative_to(directory))
 
         for entry in manifest_files(manifest):
             yield from self._expand_source(entry)
 
-    def _expand_source(self, entry: SkillFileSchema) -> Iterator[SkillSource]:
+    def _expand_source(self, entry: SkillFileSchema) -> Iterator[_SkillSource]:
         _validate_destination(entry.target)
-        base = self.root / entry.source
+        base = self._root / entry.source
 
-        for source in source_files(self.root, entry.source):
-            if source.name == MANIFEST and source.is_relative_to(self.root / "skills"):
+        for source in source_files(self._root, entry.source):
+            if source.name == MANIFEST and source.is_relative_to(self._root / "skills"):
                 raise KitError(f"Cannot bundle the skill manifest: {source}")
 
-            yield SkillSource(source=source, target=entry.target / source.relative_to(base))
+            yield _SkillSource(source=source, target=entry.target / source.relative_to(base))
 
 
-def _index_sources(sources: Iterable[SkillSource]) -> dict[Path, Path]:
+def _index_sources(sources: Iterable[_SkillSource]) -> dict[Path, Path]:
     by_target: dict[Path, Path] = {}
     for item in sources:
         previous = by_target.setdefault(item.target, item.source)

@@ -3,10 +3,11 @@ from typing import Annotated
 
 import typer
 
+from qa_agent_kit import config
 from qa_agent_kit.adapters.factory import get_adapter
+from qa_agent_kit.cli.arguments import parse_server_name
 from qa_agent_kit.cli.output import command_errors, show_installation
 from qa_agent_kit.models.agents import AgentType
-from qa_agent_kit.models.mcp.names import MCPServerName
 from qa_agent_kit.services.mcp.service import MCPService
 
 app = typer.Typer(help="List and configure MCP servers.", no_args_is_help=True)
@@ -16,7 +17,7 @@ app = typer.Typer(help="List and configure MCP servers.", no_args_is_help=True)
 def list_mcp() -> None:
     """Show available servers."""
     with command_errors():
-        for server in MCPService().catalog.servers().values():
+        for server in MCPService(config.CONTENT_ROOT).list_servers():
             typer.echo(f"{server.name:18} {server.description}")
 
 
@@ -32,10 +33,10 @@ def install_mcp(
 ) -> None:
     """Add a server to the project's MCP configuration."""
     with command_errors():
-        result = MCPService().install(
+        result = MCPService(config.CONTENT_ROOT).install(
             project=project,
             adapter=get_adapter(agent),
-            name=MCPServerName.parse(name),
+            name=parse_server_name(name),
             url=url,
             dry_run=dry_run,
         )

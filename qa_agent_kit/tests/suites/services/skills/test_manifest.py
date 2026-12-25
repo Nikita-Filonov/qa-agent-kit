@@ -7,7 +7,15 @@ from qa_agent_kit.services.skills.manifest import load_manifest
 from qa_agent_kit.services.skills.schema import SkillFileSchema, SkillManifestSchema
 
 
-def test_manifest_is_optional(tmp_path: Path) -> None:
+def test_missing_manifest_identifies_its_path(tmp_path: Path) -> None:
+    with pytest.raises(KitError, match="Missing skill manifest") as error:
+        load_manifest(tmp_path)
+
+    assert str(tmp_path / "skill.yaml") in str(error.value)
+
+
+def test_explicit_manifest_without_dependencies(tmp_path: Path) -> None:
+    (tmp_path / "skill.yaml").write_text("{}")
     assert load_manifest(tmp_path) == SkillManifestSchema()
 
 

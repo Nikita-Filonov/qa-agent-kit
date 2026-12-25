@@ -14,6 +14,11 @@ def validate_directory(path: Path) -> None:
             raise KitError(f"Expected a directory: {parent}")
 
 
+def validate_relative_path(path: Path) -> None:
+    if not path.parts or path.anchor or ".." in path.parts:
+        raise KitError(f"Invalid file path: {path}")
+
+
 def _relative_path(value: object) -> Path:
     if not isinstance(value, (str, Path)):
         raise ValueError("Expected a relative path")

@@ -41,7 +41,7 @@ def test_duplicate_server_name_is_reported(mcp_service: MCPService, catalog: Pat
     source = catalog / "mcp/playwright.yaml"
     (source.parent / "github.yaml").write_bytes(source.read_bytes())
     with pytest.raises(KitError, match="Expected MCP server.*github.*playwright"):
-        mcp_service.catalog.servers()
+        mcp_service.list_servers()
 
 
 @pytest.mark.parametrize(
@@ -56,7 +56,7 @@ def test_invalid_endpoint_selection_writes_nothing(
     mcp_service: MCPService, project: Path, name: str, url: str
 ) -> None:
     with pytest.raises(KitError):
-        mcp_service.install(project, CodexAdapter(), name=MCPServerName.parse(name), url=url)
+        mcp_service.install(project, CodexAdapter(), name=MCPServerName(name), url=url)
     assert list(project.iterdir()) == []
 
 
@@ -149,7 +149,7 @@ def test_malformed_yaml_does_not_echo_sensitive_lines(
     path = catalog / "mcp/context7.yaml"
     path.write_text("name: context7\nurl: [unexpected-value }\n", encoding="utf-8")
     with pytest.raises(KitError, match="context7.yaml.*line 2") as error:
-        mcp_service.catalog.get_server(MCPServerName.CONTEXT7)
+        mcp_service.list_servers()
     assert "unexpected-value" not in str(error.value)
 
 

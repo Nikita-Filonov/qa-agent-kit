@@ -10,9 +10,12 @@ from qa_agent_kit.services.agents.service import AgentsService
 
 def test_composition_and_repeat(agents_service: AgentsService, project: Path) -> None:
     result = agents_service.init(project, language=Language.GO)
+
     assert result.status is WriteStatus.CREATED
     assert result.path.read_text() == (
-        "# Project rules\nOwn test data.\n\n## Go\nUse Axiom. Run go test.\n"
+        "# Project rules\nOwn test data.\n\n## Go\nUse Axiom. Run go test.\n\n"
+        "## Base rules\n\n- Apply base rules.\n"
+        "\n## Go rules\n\n- Apply go rules.\n"
     )
     assert agents_service.init(project, language=Language.GO).status is WriteStatus.UNCHANGED
 
@@ -20,13 +23,17 @@ def test_composition_and_repeat(agents_service: AgentsService, project: Path) ->
 def test_python_is_default(agents_service: AgentsService, project: Path) -> None:
     result = agents_service.init(project)
     assert result.path.read_text() == (
-        "# Project rules\nOwn test data.\n\n## Python\nUse project fixtures.\n"
+        "# Project rules\nOwn test data.\n\n## Python\nUse project fixtures.\n\n"
+        "## Base rules\n\n- Apply base rules.\n"
+        "\n## Python rules\n\n- Apply python rules.\n"
     )
 
 
 def test_base_is_included_once(agents_service: AgentsService, project: Path) -> None:
     result = agents_service.init(project, language=Language.BASE)
-    assert result.path.read_text() == "# Project rules\nOwn test data.\n"
+    assert result.path.read_text() == (
+        "# Project rules\nOwn test data.\n\n## Base rules\n\n- Apply base rules.\n"
+    )
 
 
 def test_init_preserves_existing_rules(agents_service: AgentsService, project: Path) -> None:
@@ -68,3 +75,20 @@ def test_empty_language_writes_nothing(
     with pytest.raises(KitError, match="instructions are empty"):
         agents_service.init(project, language=Language.GO)
     assert list(project.iterdir()) == []
+
+
+@pytest.mark.parametrize("dry_run", [False, True], ids=["install", "dry-run"])
+def test_missing_manifest_preserves_existing_instructions(
+    agents_service: AgentsService, catalog: Path, project: Path, dry_run: bool
+) -> None:
+    manifest = catalog / "agents/python/agents.yaml"
+    manifest.unlink()
+    instructions = project / "AGENTS.md"
+    instructions.write_bytes(b"# User instructions\r\n")
+
+    with pytest.raises(KitError, match="Missing agents manifest") as error:
+        agents_service.init(project, dry_run=dry_run)
+
+    assert str(manifest) in str(error.value)
+    assert list(project.iterdir()) == [instructions]
+    assert instructions.read_bytes() == b"# User instructions\r\n"

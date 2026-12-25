@@ -10,9 +10,3 @@ class Skill:
     name: SkillName
     language: Language
     directory: Path
-
-
-@dataclass(frozen=True, kw_only=True)
-class SkillSource:
-    source: Path
-    target: Path

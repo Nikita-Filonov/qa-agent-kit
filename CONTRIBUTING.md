@@ -27,6 +27,10 @@ Match the workflow's frontmatter name and language to its registration. Include
 a concrete task description. Add one [indexed prompt](prompts/README.md) per skill
 with a `Use` line naming the skill in backticks, bracketed inputs and the expected result.
 
+Each skill requires `skill.yaml`, even when it has no dependencies (use `{}`).
+Each instruction group requires `agents.yaml` with at least one section.
+A missing manifest stops installation and dry runs before any project files are written.
+
 Use links relative to the installed directory. List each required standard in
 both the workflow and the manifest. Include runnable examples with their local
 imports, test configuration and dependency files.

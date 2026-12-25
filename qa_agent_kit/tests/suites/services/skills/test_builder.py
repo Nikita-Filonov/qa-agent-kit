@@ -14,6 +14,7 @@ from qa_agent_kit.tests.files import directory_files
 
 def test_build_combines_local_shared_and_custom_files(catalog: Path, skill: Skill) -> None:
     local = directory_files(skill.directory)
+    del local[Path("skill.yaml")]
 
     shared = catalog / "standards/base"
     shared.mkdir(parents=True)
@@ -90,7 +91,7 @@ def test_conflict_prevents_writes(
     (catalog / ".env").write_text("private")
     (skill.directory / "skill.yaml").write_text(manifest)
     with pytest.raises(KitError, match=skill.name):
-        skills_service.install(project, CodexAdapter())
+        skills_service.install(project, CodexAdapter.skills_directory)
     assert list(project.iterdir()) == []
 
 
@@ -122,20 +123,22 @@ def test_install_compares_compiled_files(
     (catalog / "file.txt").write_text("example")
     (skill.directory / "skill.yaml").write_text("files: [{source: file.txt, target: assets/a}]")
     adapter = CodexAdapter()
-    [planned] = skills_service.install(project, adapter, names=[skill.name], dry_run=True)
+    [planned] = skills_service.install(
+        project, adapter.skills_directory, names=[skill.name], dry_run=True
+    )
     assert not planned.destination.exists()
     expected = directory_files(skill.directory)
     del expected[Path("skill.yaml")]
     expected[Path("assets/a")] = b"example"
 
-    [installed] = skills_service.install(project, adapter, names=[skill.name])
+    [installed] = skills_service.install(project, adapter.skills_directory, names=[skill.name])
     assert directory_files(installed.destination) == expected
-    [repeated] = skills_service.install(project, adapter, names=[skill.name])
+    [repeated] = skills_service.install(project, adapter.skills_directory, names=[skill.name])
     assert repeated.status == WriteStatus.UNCHANGED
 
     (catalog / "file.txt").write_text("changed")
     with pytest.raises(KitError, match="differs"):
-        skills_service.install(project, adapter, names=[skill.name])
+        skills_service.install(project, adapter.skills_directory, names=[skill.name])
     assert (installed.destination / "assets/a").read_bytes() == b"example"
 
 
@@ -151,7 +154,6 @@ def test_redistributable_env_template_is_preserved(catalog: Path, skill: Skill) 
 
 def test_copy_preserves_markdown_without_following_links(catalog: Path, skill: Skill) -> None:
     standards = catalog / "standards"
-    standards.mkdir()
     guide = b"# Guide\r\n\r\n[More](other.md#details)\r\n"
     (standards / "guide.md").write_bytes(guide)
     (standards / "other.md").write_text("# Details")

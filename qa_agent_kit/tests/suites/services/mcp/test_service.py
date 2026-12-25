@@ -19,12 +19,15 @@ from qa_agent_kit.services.mcp.service import MCPService
 def test_install_and_repeat(mcp_service: MCPService, project: Path, adapter: AgentAdapter) -> None:
     result = mcp_service.install(project, adapter, name=MCPServerName.PLAYWRIGHT)
     assert result.status is WriteStatus.CREATED
+
     added = mcp_service.install(project, adapter, name=MCPServerName.CONTEXT7)
     assert added.status is WriteStatus.UPDATED
     original = result.path.read_bytes()
+
     repeated = mcp_service.install(project, adapter, name=MCPServerName.CONTEXT7)
     assert repeated.status is WriteStatus.UNCHANGED
     assert result.path.read_bytes() == original
+
     data = (
         tomllib.loads(original.decode()) if result.path.suffix == ".toml" else json.loads(original)
     )
@@ -143,9 +146,10 @@ def test_invalid_config_is_never_replaced(
 
 
 def test_instance_endpoint_is_explicit(mcp_service: MCPService, project: Path) -> None:
-    with pytest.raises(KitError, match="needs --url"):
+    with pytest.raises(KitError, match="requires an instance URL"):
         mcp_service.install(project, CodexAdapter(), name=MCPServerName.GITLAB)
     assert list(project.iterdir()) == []
+
     result = mcp_service.install(
         project, CodexAdapter(), name=MCPServerName.GITLAB, url="https://example.com/api/mcp"
     )
@@ -174,7 +178,7 @@ def test_dry_run_preserves_existing_config(
     original = b"# Keep this comment\n" + path.read_bytes()
     path.write_bytes(original)
 
-    result = mcp_service.install(project, adapter, name=MCPServerName.parse(name), dry_run=True)
+    result = mcp_service.install(project, adapter, name=MCPServerName(name), dry_run=True)
 
     assert result.status is status
     assert path.read_bytes() == original

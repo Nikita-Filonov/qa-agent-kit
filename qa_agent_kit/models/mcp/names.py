@@ -1,7 +1,4 @@
 from enum import StrEnum
-from typing import Self
-
-from qa_agent_kit.errors import KitError
 
 
 class MCPServerName(StrEnum):
@@ -13,10 +10,3 @@ class MCPServerName(StrEnum):
     GITHUB = "github"
     GITLAB = "gitlab"
     PLAYWRIGHT = "playwright"
-
-    @classmethod
-    def parse(cls, value: str) -> Self:
-        try:
-            return cls(value)
-        except ValueError:
-            raise KitError(f"Unknown MCP server: {value}. Run 'mcp list'.") from None

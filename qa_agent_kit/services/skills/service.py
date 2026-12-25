@@ -1,19 +1,17 @@
-from collections.abc import Sequence
+from collections.abc import Collection
 from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 
-from qa_agent_kit import config
-from qa_agent_kit.adapters.base import AgentAdapter
 from qa_agent_kit.errors import KitError
 from qa_agent_kit.libs.files.directories import project_directory, write_directory
 from qa_agent_kit.libs.files.files import WriteStatus
-from qa_agent_kit.libs.files.paths import validate_directory
+from qa_agent_kit.libs.files.paths import validate_directory, validate_relative_path
 from qa_agent_kit.models.languages import DEFAULT_LANGUAGE, Language
 from qa_agent_kit.models.skills.model import Skill
-from qa_agent_kit.models.skills.names import SkillName, SkillSelection
+from qa_agent_kit.models.skills.names import SkillName
 from qa_agent_kit.services.skills.builder import SkillBuilder
-from qa_agent_kit.services.skills.catalog import SkillCatalog
+from qa_agent_kit.services.skills.catalog import SKILLS, load_skill
 from qa_agent_kit.services.skills.sources import read_skill_files
 
 
@@ -31,21 +29,39 @@ class _SkillPlan:
 
 
 class SkillsService:
-    def __init__(self, root: Path | None = None) -> None:
-        root = root or config.CONTENT_ROOT
-        self.catalog = SkillCatalog(root / "skills")
-        self.builder = SkillBuilder(root)
+    def __init__(self, root: Path) -> None:
+        self._directory = root / "skills"
+        self._builder = SkillBuilder(root)
+
+    def list_skills(
+        self,
+        *,
+        groups: Collection[Language] = tuple(Language),
+        names: Collection[SkillName] = (),
+    ) -> list[Skill]:
+        skills = []
+        for language, registered in SKILLS.items():
+            if not names and language not in groups:
+                continue
+
+            for name in registered:
+                if not names or name in names:
+                    skills.append(load_skill(self._directory, language, name))
+
+        return skills
 
     def install(
         self,
         project: Path,
-        adapter: AgentAdapter,
-        language: Language | SkillSelection = DEFAULT_LANGUAGE,
-        names: Sequence[SkillName] = (),
+        skills_directory: Path,
+        *,
+        groups: Collection[Language] = DEFAULT_LANGUAGE.groups,
+        names: Collection[SkillName] = (),
         dry_run: bool = False,
     ) -> list[SkillInstallation]:
-        skills = self.catalog.select(language, names)
-        directory = project_directory(project) / adapter.skills_directory
+        validate_relative_path(skills_directory)
+        directory = project_directory(project) / skills_directory
+        skills = self.list_skills(groups=groups, names=names)
 
         plan = [self._plan_skill(skill, directory / skill.name) for skill in skills]
         if not dry_run:
@@ -55,7 +71,7 @@ class SkillsService:
 
     def _plan_skill(self, skill: Skill, destination: Path) -> _SkillPlan:
         validate_directory(destination)
-        files = self.builder.build(skill)
+        files = self._builder.build(skill)
 
         status = WriteStatus.CREATED
         if destination.exists():

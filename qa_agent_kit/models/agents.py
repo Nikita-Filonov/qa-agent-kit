@@ -17,16 +17,3 @@ class AgentType(StrEnum):
 class ProjectInstructions:
     language: Language
     path: Path
-
-
-@dataclass(frozen=True)
-class InstructionRule:
-    source: Path
-    text: str
-
-
-@dataclass(frozen=True)
-class InstructionSection:
-    title: str
-    directory: Path
-    rules: tuple[InstructionRule, ...]

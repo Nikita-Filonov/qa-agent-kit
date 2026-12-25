@@ -27,12 +27,12 @@ def load_context(path: Path) -> str:
 def load_sections(directory: Path) -> list[AgentsSectionSchema]:
     path = directory / MANIFEST
     _validate_source(path)
-    if not path.exists():
-        return []
+    if not path.is_file():
+        raise KitError(f"Missing agents manifest: {path}")
 
     try:
         return AgentsManifestSchema.model_validate(load_yaml(path)).sections
-    except ValidationError as error:
+    except (ValidationError, OSError) as error:
         raise KitError(f"Invalid agents manifest {path}: {error}") from error
 
 

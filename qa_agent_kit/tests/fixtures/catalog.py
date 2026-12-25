@@ -31,6 +31,7 @@ def create_skills(root: Path) -> None:
             (directory / "SKILL.md").write_text(
                 f"---\nname: {name}\ndescription: An example\n---\nInstructions"
             )
+            (directory / "skill.yaml").write_text("{}\n")
             (directory / "references").mkdir()
             (directory / "references/details.md").write_text("Useful details")
 
@@ -41,10 +42,16 @@ def create_instructions(root: Path) -> None:
         "python": "## Python\nUse project fixtures.\n",
         "go": "## Go\nUse Axiom. Run go test.\n",
     }
+    standards = root / "standards"
+    standards.mkdir()
     for language, content in languages.items():
         path = root / "agents" / language / "AGENTS.md"
         path.parent.mkdir(parents=True)
         path.write_text(content)
+        (path.parent / "agents.yaml").write_text(
+            f"sections: [{{title: {language.title()} rules, standards: [{language}.md]}}]\n"
+        )
+        (standards / f"{language}.md").write_text(f"---\nrules: [Apply {language} rules.]\n---\n")
 
 
 def create_mcp(root: Path) -> None:
