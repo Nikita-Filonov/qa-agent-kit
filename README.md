@@ -21,6 +21,7 @@ _Made with ❤️ by [@NikitaFilonov](https://t.me/sound_right)_
 - ✨ [About](#-about)
 - 📦 [Installation](#-installation)
 - 🚀 [Quick Start](#-quick-start)
+- 🔬 [How we evaluate skills](#-how-we-evaluate-skills)
 - 📘 [Documentation](#-documentation)
 
 ---
@@ -65,10 +66,27 @@ see [Skills](./docs/skills/README.md) and [MCP](./docs/mcp/README.md) for setup.
 
 ---
 
+## 🔬 How we evaluate skills
+
+On 2026-12-25, agents tackled 18 paired tasks covering 19 skills. Each pair started
+with the same project and contract. The Kit group also received skills and a generated
+`AGENTS.md`. These results cover the initial solutions only.
+
+| Metric                   | Without Kit | With Kit |
+| ------------------------ | ----------- | -------- |
+| Primary defects detected | 96/97       | 96/97    |
+| Blind review wins        | 2/18        | 14/18    |
+
+Two reviews ended in a tie. Both groups missed the same reset after a rejected update.
+
+[Method](./evals/README.md) · [Full report](./evals/2026-12-25/README.md) ·
+[Replay the missed defect](./evals/2026-12-25/README.md#replay-the-card-update)
+
+---
+
 ## 📘 Documentation
 
 - [Skills](./docs/skills/README.md) — bundles, individual skills and installation.
-- [Skill evaluations](./evals/README.md) — comparisons with and without the kit and a local replay.
 - [MCP](./docs/mcp/README.md) — available servers and client setup.
 - [Project instructions](./docs/agents/README.md) — shared and language-specific rules.
 - [Standards](./standards/README.md) — testing principles and language conventions.

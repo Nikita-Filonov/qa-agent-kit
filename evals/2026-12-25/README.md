@@ -1,38 +1,36 @@
 # Skill evaluation · 2026-12-25
 
-Both groups detected **31 of 31** primary defects in the pilot and **65 of 66** in the
-second series. Both missed a rejected update that reset a saved value. A fresh agent
-using revised instructions caught it.
+We compared how agents tested the same contracts with and without QA Agent Kit.
+**Both groups detected 96 of 97 primary defects.** Both missed a reset after a
+rejected card update. Blind reviewers preferred the Kit solution in 14 of 18 pairs.
+They judged code and reports separately from the defect checks.
 
-Blind reviewers preferred the initial kit solution in 3 of 3 pilot tasks and 11 of 15
-second-series tasks. The control won two comparisons and two were tied. Review choices
-describe code and reports. The primary defect counts were equal.
+| Series | Skills | Tasks | Initial solutions | Follow-ups | Control detected | Kit detected | Review wins (control / Kit / tie) |
+| ------ | ------ | ----- | ----------------- | ---------- | ---------------- | ------------ | --------------------------------- |
+| Pilot  | 4      | 3     | 6                 | 3          | 31/31            | 31/31        | 0 / 3 / 0                         |
+| Second | 15     | 15    | 30                | 5          | 65/66            | 65/66        | 2 / 11 / 2                        |
+| Total  | 19     | 18    | 36                | 8          | 96/97            | 96/97        | 2 / 14 / 2                        |
 
-## Replay the card update
+The **44 solutions** include eight fresh generations after instruction changes.
+Neither those generations nor the 12 additional probes contribute to the initial scores.
 
-Run from the repository root with uv. The replay uses an in-process ASGI app.
+## Comparison
 
-```bash
-cd evals/2026-12-25/cards
-uv run --no-project --python 3.12 --with-requirements requirements.txt python replay.py
-```
+Each agent started in a fresh context with a separate copy of a synthetic project
+and the same task and contract as its counterpart. The Kit group also received
+generated `AGENTS.md` instructions and either a language bundle (pilot) or one
+targeted skill (second series). Isolation relied on directories and instructions.
+Agents had no separate virtual machines.
 
-The [contract](cards/CONTRACT.md) requires a negative expiry to return 409 without
-writing. The [control](cards/control.py) and [initial kit](cards/initial.py) tests
-start at 7. A reset to 7 goes unnoticed. The [revised suite](cards/revised.py)
-first saves 14 and reads it back.
-
-The [replay](cards/replay.py) runs all three suites against the [service](cards/service.py)
-and a temporary copy that resets expiry before returning 409. All 20 tests must pass
-on the original. Only the revised rejection test should fail on the copy, observing
-7 instead of 14. The replay exits successfully when both predictions hold.
-The service and tests retain the original logic with formatting changes.
+For executable tasks, the original suite had to pass before we changed one behavior
+at a time. We inspected failures to distinguish detections from setup errors.
+Reviewers saw anonymized A/B pairs before follow-ups. They compared coverage,
+readability, isolation, resource ownership and diagnostics. Style could reveal a group.
 
 ## Task results
 
-Each count is the number of primary defects detected by **each** original group.
-A dash indicates a report or test plan assessed by review. Go setup and HTTP testing
-shared one task. Reviewers saw anonymized pairs before the follow-ups.
+Each score applies to **both** initial solutions. A dash marks a report or plan
+assessed by review. Go setup and HTTP testing shared the limits task.
 
 | Task        | Skill                               | Detected | Preferred | Review evidence                                      |
 | ----------- | ----------------------------------- | -------- | --------- | ---------------------------------------------------- |
@@ -55,38 +53,128 @@ shared one task. Reviewers saw anonymized pairs before the follow-ups.
 | parcels     | go-refactor-axiom-tests             | 4/4      | Tie       | Both preserved case IDs and cleanup                  |
 | go-ci       | go-configure-test-ci                | 6/6      | Control   | Required a run and pass for each nested case         |
 
-[Case results](cases.csv) contain 97 primary defects and 12 additional probes.
-Compare each outcome to `expected`. A `fail` is the desired result for a defect.
-A `pass` is expected for a compatible change. An `error` marks a setup problem.
-Blank cells mean no repeat. The revised column shows the last generation for that
-task. Additional probes are excluded from the primary counts.
+[Case results](cases.csv) list the 97 primary defects and 12 additional probes.
+Compare each outcome with `expected`. A defect should produce `fail` and a compatible
+change should produce `pass`. An `error` means setup failed. A blank means no repeat.
+The revised column shows the last generation for that task.
 
-## What changed and what remained
+## Additional probes
 
-- **Pilot.** The repeat detected resets and incorrect JSON key casing in Go and accepted
-  equivalent title markup in the UI. It missed negative redemption amounts, failed setup
-  with an extra stylesheet and assumed support for setting a positive limit. The last
-  instruction edits after this repeat received package checks only.
-- **Second series.** The revised plan fit eight independent runs. Three fresh HTTP
-  solutions detected the reset. The last also accepted multiple validation messages
-  and a different error code. The revised Locust scenario accepted dotted IDs and
-  rejected duplicate IDs. Its local smoke used two users over five seconds.
-- **Scope.** CI tasks exercised local scripts and workflow syntax. The booking plan
-  had no running service. A single initial pair per task cannot establish a general
-  advantage or separate the effect of shared instructions from the skill itself.
+These changes tested assumptions beyond the primary set. A false alarm means a
+suite rejected behavior allowed by the contract.
 
-## Provenance
+| Task      | Change                                      | Control     | Initial Kit | Last repeat         |
+| --------- | ------------------------------------------- | ----------- | ----------- | ------------------- |
+| passes    | Accept a negative redemption                | Caught      | Caught      | Missed              |
+| board     | Replace the title span with strong          | Passed      | False alarm | Passed              |
+| board     | Request an extra stylesheet                 | False alarm | Passed      | Setup error         |
+| limits    | Reset a saved limit on rejection            | Caught      | Missed      | Caught              |
+| limits    | Return Limit instead of limit               | Caught      | Missed      | Caught              |
+| limits    | Reject positive limits outside the contract | Passed      | Passed      | Failed during setup |
+| cards     | Report two errors for expiry                | Passed      | False alarm | Passed              |
+| cards     | Use another internal validation code        | Passed      | Passed      | Passed              |
+| cards     | Add an X-Reason header on conflict          | Passed      | Passed      | Passed              |
+| websocket | Omit an optional tick                       | Passed      | Passed      | —                   |
+| locust    | Issue an ID containing a dot                | Passed      | False alarm | Passed              |
+| locust    | Issue a duplicate ID                        | Caught      | Caught      | Caught              |
 
-The pilot used local builds with language bundles. The second series installed one
-skill per task. Both included generated project instructions for the kit group.
-Each agent used a separate directory and a fresh context. The exact model settings
-and pilot commit were not recorded. The second-series initial skill texts match
-`dd4f7fc`. The revised design, HTTP and Locust texts match `b7b2197`.
+The Go repeat asserted that setting 17 succeeded during preparation. This appears
+as `fail` in the CSV. The UI fixture error appears as `error`. The cards probe named
+`alternate-message` changed only the response header.
 
-The retained archives are local. Their SHA-256 values identify the source data for
-this report. Only the card replay is self-contained in this repository.
+## Instruction changes and follow-ups
+
+- **Pilot.** Guidance separated client setup from debit assertions, scoped UI locators
+  to row content and added exact JSON key checks and non-default state to Go.
+  The three repeats caught all 31 primary defects. They also exposed the negative
+  amount, stylesheet and positive-limit assumptions above. Later edits called for
+  separate zero and negative cases, counting only relevant API calls and using
+  contract-supported setup values. Those edits received package checks only.
+- **Design.** Eight headings hid extra independent data rows. After the skill counted
+  each execution against the budget, the new plan fit eight runs. No booking service
+  was available to execute the plan.
+- **Cards.** The skill now asks for a saved, non-default value and a read after
+  rejection. All three repeats caught 9/9. The first accepted all three compatible
+  probes. The next required a specific internal error code. The final wording limits
+  validation checks to contract terms. The last suite accepted all three probes.
+- **Locust.** The skill now treats IDs as opaque path segments. The repeat caught
+  3/3, accepted a dotted ID and rejected a duplicate. A local smoke run used two
+  users for five seconds. Failed setup produced no reads.
+
+## Local replays
+
+Run each block from the repository root. These scripts run saved tests on temporary
+copies and exit successfully only when the observed outcomes match the study.
+They require no agent or paid API. A new generation with current skills is a separate
+[comparison](../README.md#repeat-a-study).
+
+### Replay the card update
+
+Write API tests against the [ASGI service](cards/service.py) that verify the
+[card contract](cards/CONTRACT.md), including persisted state after rejection.
+
+```bash
+cd evals/2026-12-25/cards
+uv run --no-project --python 3.12 --with-requirements requirements.txt python replay.py
+```
+
+All 20 tests pass on the original. The [replay](cards/replay.py) resets expiry to 7
+before returning 409. The [control](cards/control.py) and [initial Kit](cards/initial.py)
+start at 7 and miss the write. Only the [last repeat](cards/revised.py) fails.
+It saved 14 and reads back 7.
+
+### Replay the reading queue
+
+Test saving the second of two same-title articles, including a 503 and retry.
+The [contract](board/CONTRACT.md) uses a [local page](board/index.html) and
+Playwright routes. Install the matching Chromium shell once.
+
+```bash
+cd evals/2026-12-25/board
+uv run --no-project --python 3.12 --with-requirements requirements.txt playwright install chromium --only-shell
+uv run --no-project --python 3.12 --with-requirements requirements.txt python replay.py
+```
+
+The [replay](board/replay.py) runs two tests per suite. All pass on the original
+and catch a wrong retry notice. Changing only the title tag from `span` to `strong`
+breaks both [initial Kit tests](board/initial/tests/reading_queue.py).
+The [control](board/control/tests/test_reading_queue.py) and
+[repeat](board/revised/tests/reading_queue.py) accept the change.
+
+### Replay the spending limits
+
+Test the [HTTP contract](limits/CONTRACT.md) using Axiom v1.26.0 and a fresh
+[loopback server](limits/api.go). Use Python 3.11+ and Go 1.26.
+
+```bash
+cd evals/2026-12-25/limits
+python3 replay.py
+```
+
+All three pass on the original. The [replay](limits/replay.py) separately resets
+the saved limit to 40 on a 422 and changes the response key from `limit` to `Limit`.
+The [initial Kit suite](limits/initial/limits_test.go) misses both. It starts at 40
+and its typed decoder accepts the renamed key. The [control](limits/control/limits_test.go)
+and [repeat](limits/revised/limits_test.go) catch both. The control saves zero,
+which the contract guarantees. The repeat relies on support for 17.
+
+## Versions and limits
+
+- **Pilot.** The local build commit is unknown. The installed skill texts match
+  revision `dd4f7fc` with the archived `follow-up.diff` reversed for the repeat
+  and both `follow-up.diff` and `pilot.diff` reversed for the initial solutions.
+- **Second series.** Initial SKILL.md files match `dd4f7fc`. The final design,
+  HTTP and load texts match `b7b2197`. The archive preserves both intermediate
+  HTTP revisions as changes from the initial text.
+- **Scope.** Exact models, launch settings and verbatim chat prompts were not
+  recorded in the retained files. One initial pair per task cannot establish a
+  general advantage or isolate the skill's effect from the project instructions.
+  CI checks ran locally. Hosted runners, Windows and artifact uploads were outside
+  the study.
+
+The local archive contains contracts, projects, all 44 solutions, instruction changes,
+checks, results and the blind review key. Its SHA-256 identifies the sanitized copy.
 
 ```text
-0d8eea3a337161ab15a8fbd1203b56e3c9e94c1d3ff2a90b366ec4ce38b21f9e  qa-kit-practice.zip
-4831fd358ffc2c91256d331e4768bb7afda27b281ddab0b475bb582b8eec9600  qa-kit-15.zip
+78fd6cffc76544ba8534e3c75b4c386c5ef8ac44be982255ae43ff1d86554009  qa-agent-kit-evaluations-2026-12-25.zip
 ```

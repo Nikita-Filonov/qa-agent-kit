@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Reading queue</title>
+<h1>Reading queue</h1><ul aria-label="Articles"></ul><p role="status"></p>
+<script>
+const list = document.querySelector("ul");
+const notice = document.querySelector('[role="status"]');
+function article(item) {
+  const row = document.createElement("li");
+  row.dataset.article = item.id;
+  const title = document.createElement("span");
+  title.textContent = item.title;
+  const button = document.createElement("button");
+  function render() {
+    button.textContent = item.saved ? "Unsave" : "Save";
+    button.setAttribute("aria-pressed", String(item.saved));
+  }
+  render();
+  button.onclick = async () => {
+    button.disabled = true;
+    const next = !item.saved;
+    const response = await fetch("/api/articles/" + item.id, {
+      method: "PATCH", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({saved: next})
+    });
+    if (response.ok) {
+      item.saved = next;
+      render();
+      notice.textContent = next ? "Saved" : "Removed";
+    } else {
+      notice.textContent = "Try again";
+    }
+    button.disabled = false;
+  };
+  row.append(title, button);
+  list.append(row);
+}
+fetch("/api/articles").then(r => r.json()).then(items => items.forEach(article));
+</script></html>
