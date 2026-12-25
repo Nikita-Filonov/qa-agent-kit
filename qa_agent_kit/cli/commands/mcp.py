@@ -4,8 +4,9 @@ from typing import Annotated
 import typer
 
 from qa_agent_kit.adapters.factory import get_adapter
-from qa_agent_kit.adapters.types import AgentType
 from qa_agent_kit.cli.output import command_errors, show_installation
+from qa_agent_kit.models.agents import AgentType
+from qa_agent_kit.models.mcp.names import MCPServerName
 from qa_agent_kit.services.mcp.service import MCPService
 
 app = typer.Typer(help="List and configure MCP servers.", no_args_is_help=True)
@@ -34,7 +35,7 @@ def install_mcp(
         result = MCPService().install(
             project=project,
             adapter=get_adapter(agent),
-            name=name,
+            name=MCPServerName.parse(name),
             url=url,
             dry_run=dry_run,
         )

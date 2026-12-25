@@ -1,0 +1,15 @@
+standards:
+  - python/ui/browser-lifecycle.md
+  - python/ui/components.md
+  - python/ui/elements.md
+  - python/ui/locators.md
+  - python/ui/pages.md
+
+examples:
+  - python/concepts/SETUP.md
+  - python/concepts/components
+  - python/concepts/elements
+  - python/concepts/pages
+  - python/concepts/pytest.ini
+  - python/concepts/requirements.txt
+  - python/projects/tasks-ui

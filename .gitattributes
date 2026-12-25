@@ -1,2 +1,9 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+
+# Installed resources are compared byte for byte across checkouts and archives.
+agents/** text=auto eol=lf
+examples/** text=auto eol=lf
+mcp/** text=auto eol=lf
+prompts/** text=auto eol=lf
+skills/** text=auto eol=lf
+standards/** text=auto eol=lf

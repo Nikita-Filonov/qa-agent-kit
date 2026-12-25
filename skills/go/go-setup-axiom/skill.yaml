@@ -1,0 +1,15 @@
+standards:
+  - go/architecture/project-structure.md
+  - go/concepts/assertions.md
+  - go/concepts/fixtures.md
+  - go/concepts/runners.md
+  - go/concepts/toolsets.md
+
+examples:
+  - go/concepts/fixtures
+  - go/concepts/resources
+  - go/concepts/runners
+  - go/concepts/toolsets
+  - go/go.mod
+  - go/go.sum
+  - go/projects/users

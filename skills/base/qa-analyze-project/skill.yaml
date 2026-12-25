@@ -1,0 +1,10 @@
+standards:
+  - base/quality/add-scenario.md
+  - base/quality/debugging.md
+  - base/quality/discovery.md
+
+examples:
+  - go/go.mod
+  - go/go.sum
+  - go/projects/users
+  - python/projects/orders

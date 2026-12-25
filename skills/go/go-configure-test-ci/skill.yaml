@@ -1,0 +1,11 @@
+standards:
+  - go/concepts/plugins.md
+  - go/concepts/retries.md
+  - go/integrations/allure.md
+  - go/integrations/ci.md
+
+examples:
+  - go/concepts
+  - go/go.mod
+  - go/go.sum
+  - go/projects/users

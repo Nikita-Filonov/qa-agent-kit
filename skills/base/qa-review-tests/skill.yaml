@@ -1,0 +1,7 @@
+standards:
+  - base/architecture/abstraction-boundaries.md
+  - base/principles/assertions.md
+  - base/quality/review.md
+
+examples:
+  - python/projects/tasks-ui

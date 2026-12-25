@@ -1,19 +1,18 @@
-from pathlib import Path
+from pydantic import BaseModel, ConfigDict, Field
 
-from pydantic import BaseModel, ConfigDict
-
-from qa_agent_kit.libs.files import WriteStatus
+from qa_agent_kit.libs.files.paths import RelativePath
 
 
-class SkillSchema(BaseModel):
-    model_config = ConfigDict(frozen=True)
+class SkillFileSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
-    name: str
-    language: str
-    directory: Path
+    source: RelativePath
+    target: RelativePath
 
 
-class SkillInstallationSchema(BaseModel):
-    skill: SkillSchema
-    destination: Path
-    status: WriteStatus
+class SkillManifestSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    standards: list[RelativePath] = Field(default_factory=list)
+    examples: list[RelativePath] = Field(default_factory=list)
+    files: list[SkillFileSchema] = Field(default_factory=list)

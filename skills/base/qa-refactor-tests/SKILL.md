@@ -1,33 +1,40 @@
 ---
 name: qa-refactor-tests
-description: "Refactor existing automated tests while preserving their observable checks and test-level boundaries. Use for requested cleanup, extraction or migration of test infrastructure."
+description: "Restructure existing automated tests, extract shared behavior or migrate helpers while preserving case selection, assertions and resource lifetimes."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
   language: base
 ---
 
-# Refactor automated tests
+# Refactor tests without losing checks
 
-Identify the duplication or maintenance problem and trace the affected tests through
-fixtures, clients/pages and assertions. Record the current checks and baseline command.
-Keep unrelated failures visible rather than fixing them opportunistically.
+Identify the maintenance problem and a representative caller. Capture its current
+selection and result before editing. Keep intentional behavior changes separate.
 
-## Preserve the contract
+## Preserve each observation
 
-Move code by responsibility: scenario, interaction, preparation, validation or reporting.
-Reuse an abstraction when it represents the same behavior; similar syntax alone is not a
-reason to introduce a base class or factory. Preserve raw responses needed by negative
-API tests and explicit UI checks needed to diagnose failures.
+Build a short [before and after comparison](standards/base/quality/refactoring.md) for
+the affected cases. Record inputs, variants, public operation, trigger count, observation
+order, asserted effects, cleanup and report identity. Include an existing failure path
+where available.
 
-Check fixture discovery, marker selection, setup/teardown, resource ownership and sync/async
-boundaries. Preserve assertion strength, collected scenarios and relevant report labels.
-Do not change the test level by replacing a real integration with a mock without an
-explicit decision. Keep any intended behavior change separate and explained.
+Move a decision to the smallest owner that can make it. Use the
+[extraction criteria](standards/base/architecture/abstraction-boundaries.md) when
+two callers share syntax but handle failures differently. Preserve raw responses for
+negative cases and the original real or mocked boundary.
 
-## Verify
+For a delayed result, compare the [reservation reader](examples/python/projects/orders/workflows/reservations.py)
+with the [stopping rules](standards/base/principles/eventual-consistency.md) and
+[controlled reads](examples/python/concepts/polling/test_projection.py). Moving a retry into
+the client would change every caller that needs to observe the first response.
 
-Run the affected selection before and after when the environment permits. Compare collected
-cases and results, including negative cases. For new shared helpers, exercise more than one
-caller and a failing input. Show the simplified responsibility map and actual verification.
-A shorter test is useful only if it still detects the same incorrect behavior.
+## Compare the result
+
+Run the same selection and compare case IDs, checks and teardown with the baseline.
+Check all affected consumers of shared fixtures. Where practical, supply a known wrong
+result to a focused check and verify the same diagnostic still fires. Inspect remaining
+callers before removing old paths.
+
+Summarize the moved responsibilities, verification commands and any differences that
+still need a decision.

@@ -1,5 +1,8 @@
-# Implement ui tests
+# Test a user-visible change
 
 Use `python-write-ui-tests`.
 
-Implement [agreed UI scenario] using [acceptance criteria]. Inspect the application if needed and available, reuse its pages/components/locators, and assert the final user-visible state. Run the focused tests and include useful failure artifacts.
+Implement [UI scenario] from [acceptance criteria]. Reuse the project's pages, components
+and locators. Establish the initial state, act on the intended item and verify the visible
+change and unaffected items. Run the focused cases. Report which calls were intercepted
+and where to find sanitized failure artifacts.

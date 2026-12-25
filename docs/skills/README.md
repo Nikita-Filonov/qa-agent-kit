@@ -1,7 +1,7 @@
 # 🧩 Skills
 
 Reusable workflows for analyzing projects, designing scenarios, writing, reviewing and debugging tests.
-Each skill contains its instructions and references.
+Each installed skill includes its workflow, selected standards and working examples.
 
 ---
 
@@ -14,13 +14,15 @@ qa-agent-kit skills install --skill qa-review-tests
 ```
 
 Python is the default bundle. Use `--language go` for Go, or repeat `--skill` to select individual skills.
+The installer preserves local edits. If a skill differs, compare it with a fresh installation
+in a separate directory before replacing it.
 
 ---
 
 ## 📦 Bundles
 
 | Group                         | Workflows                                                              |
-|-------------------------------|------------------------------------------------------------------------|
+| ----------------------------- | ---------------------------------------------------------------------- |
 | [base](../../skills/base)     | Analysis, scenario design, review, debugging, coverage and refactoring |
 | [python](../../skills/python) | UI, HTTP API, gRPC, WebSocket, isolated tests, load tests and CI       |
 | [go](../../skills/go)         | Axiom setup, HTTP API, gRPC, isolated tests, refactoring and CI        |
@@ -39,7 +41,7 @@ qa-agent-kit skills install --agent cursor
 ```
 
 | Agent           | `--agent`     | Project directory   |
-|-----------------|---------------|---------------------|
+| --------------- | ------------- | ------------------- |
 | Codex (default) | `codex`       | `.agents/skills/`   |
 | Cursor          | `cursor`      | `.cursor/skills/`   |
 | Claude Code     | `claude-code` | `.claude/skills/`   |
@@ -48,11 +50,3 @@ qa-agent-kit skills install --agent cursor
 
 Ask the agent to use a skill with concrete requirements and paths.
 See [prompts](../../prompts/README.md) for examples.
-
----
-
-## ➕ Add a skill
-
-In the kit repository, create `skills/<language>/<name>/SKILL.md` with `name` and `description` in YAML frontmatter.
-Use a unique name, bundle its references and include a license. Follow a neighboring skill's structure.
-New language groups are discovered automatically.

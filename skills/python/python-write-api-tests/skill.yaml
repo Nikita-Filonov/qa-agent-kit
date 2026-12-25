@@ -1,0 +1,16 @@
+standards:
+  - base/principles/assertions.md
+  - python/concepts/clients/http.md
+  - python/concepts/polling.md
+  - python/concepts/schemas.md
+  - python/pytest/async-execution.md
+
+examples:
+  - python/concepts/SETUP.md
+  - python/concepts/clients/http
+  - python/concepts/polling
+  - python/concepts/pytest.ini
+  - python/concepts/requirements.txt
+  - python/concepts/schemas
+  - python/projects/chat
+  - python/projects/orders

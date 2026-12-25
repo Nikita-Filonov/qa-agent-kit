@@ -1,5 +1,8 @@
-# Analyze coverage
+# Analyze behavioral coverage
 
 Use `qa-analyze-coverage`.
 
-Compare [requirements or API contract] with [test directories]. Map behavior to tests, distinguish absent checks from unreachable behavior, and prioritize gaps. Report the denominator for any metric. Do not infer scenario coverage from line coverage alone.
+Map [requirements or contract] to case IDs in [test paths] and any available run results.
+Show which assertions could catch each fault, what doubles bypass and what actually ran.
+Rank gaps by impact and propose the smallest missing checks. Mark unknowns and give the
+denominator for any percentage. Leave files unchanged.

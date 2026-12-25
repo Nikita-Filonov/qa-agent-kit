@@ -1,10 +1,16 @@
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections.abc import MutableMapping
 from pathlib import Path
-from typing import Any
+
+from pydantic import BaseModel
 
 from qa_agent_kit.errors import KitError
-from qa_agent_kit.services.mcp.schema import MCPServerSchema
+from qa_agent_kit.models.mcp.connection import MCPConnection
+from qa_agent_kit.models.mcp.names import MCPServerName
+
+
+class ServerEntrySchema(BaseModel, extra="forbid", frozen=True):
+    """A client configuration entry ready for serialization."""
 
 
 class AgentAdapter(ABC):
@@ -12,19 +18,20 @@ class AgentAdapter(ABC):
     mcp_path: Path
 
     @abstractmethod
-    def server_config(self, server: MCPServerSchema) -> dict[str, Any]: ...
-
-    @abstractmethod
-    def merge_config(self, original: str | None, entries: dict[str, dict[str, Any]]) -> str: ...
+    def merge_config(self, original: str | None, server: MCPConnection) -> str: ...
 
 
-def new_entries(
-    current: Mapping[str, Any],
-    entries: dict[str, dict[str, Any]],
-) -> dict[str, dict[str, Any]]:
-    for name, entry in entries.items():
-        if name in current and current[name] != entry:
-            raise KitError(
-                f"MCP server '{name}' already has different settings. Existing configuration was kept."
-            )
-    return {name: entry for name, entry in entries.items() if name not in current}
+def add_server(
+    servers: MutableMapping[str, object], name: MCPServerName, entry: ServerEntrySchema
+) -> bool:
+    """Add an entry in place and report whether the document changed."""
+    settings = entry.model_dump(by_alias=True, exclude_none=True)
+    if name.value not in servers:
+        servers[name.value] = settings
+        return True
+
+    if servers[name.value] != settings:
+        raise KitError(
+            f"MCP server '{name}' already has different settings. Existing configuration was kept."
+        )
+    return False

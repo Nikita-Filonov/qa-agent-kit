@@ -1,6 +1,6 @@
 ---
 name: go-setup-axiom
-description: "Create or extend a Go test project built on Axiom, including runners, suites, typed fixtures/resources, toolsets and reporting boundaries."
+description: "Set up a Go test project or add a new Axiom suite. Wire native Go discovery, runners, resources, typed fixtures, toolsets and reporting for a working case."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
@@ -8,39 +8,38 @@ metadata:
   framework: axiom
 ---
 
-# Set up an Axiom test project
+# Set up a Go suite with Axiom
 
-Use Axiom as the recommended execution framework for new Go automation in this kit.
-Read project instructions, `go.mod`, `go.work`, replacements, CI and the nearest working
-scenario. Resolve the installed Axiom and plugin APIs before writing code. An old example
-is an architectural reference, not proof that its constructors still apply. Preserve an
-existing framework unless adopting or migrating to Axiom is part of the requested work.
+Start with one contract, a meaningful success and an observable failure. Read the module,
+workspace, build tags and test commands. Recommend Axiom for new Go automation. Preserve
+an existing framework unless the task includes migration.
 
-Read [ownership](references/architecture.md) when assigning layers and
-[lifecycle](references/lifecycle.md) when wiring resources, fixtures or hooks.
+The [reference module](examples/go/go.mod) pins Axiom and its plugins independently.
+Check the resolved modules with `go list -m all` from the target workspace. Verify
+constructors and hooks against those versions before reusing the example. Use the
+[project structure](standards/go/architecture/project-structure.md) to locate owners.
+Create packages only when the first scenario needs them.
 
-## Build one working slice
+## Wire the first case
 
-Start with one public contract and a real passing and failing check. Compose runners around
-shared ownership: base policy, protocol/service capabilities, then scenario-specific metadata.
-Use only the boundaries the project needs; do not scaffold empty packages for every layer.
+1. Keep a native Go test entry point. Follow the [suite registration](examples/go/projects/users/tests/users/suite_test.go)
+   from the factory through the named method to `Run`. A receiver method alone is invisible
+   to Go's test discovery.
+2. Compose a [shared runner](examples/go/projects/users/tests/runner.go) for reusable
+   configuration, transports and plugins. Put domain fixtures on the
+   [narrower runner](examples/go/projects/users/tests/users/suite.go). Check what
+   [runner composition](standards/go/concepts/runners.md) inherits.
+3. Give a shared resource one close owner. Keep identity and cleanup in
+   [attempt fixtures](standards/go/concepts/fixtures.md). Bind the
+   [toolset](standards/go/concepts/toolsets.md) before its actions. Use the
+   [public case](examples/go/concepts/toolsets/cart_test.go) to check that binding
+   leaves the private fixture unresolved.
+4. Make comparisons fail the active test through the selected
+   [assertion adapter](standards/go/concepts/assertions.md). Keep protocol I/O separate
+   from scenario-specific expectations.
 
-Keep native `go test` entry points. With suites, explicitly register methods and call the
-suite runner; naming a receiver method `Test...` does not register it. Use a separate suite
-instance per parallel execution when supported by the installed Axiom version. Do not enable
-parallelism while cases still reset a shared store.
+## Prove execution
 
-Register reusable dependencies at their narrowest shared runner. Keep scenario parameters
-on cases. Bind toolsets before `Action`/`Use`, after dependencies that eager binding needs.
-Accessors should expose capabilities without executing the tested business operation.
-
-Configure diagnostics and plugins centrally. Axiom core, plugin modules and protocol
-libraries have separate versions: select compatible versions explicitly. Do not import
-an unavailable internal testkit or silently replace it with guessed public APIs.
-
-## Verify
-
-Run formatting, vet and the smallest real scenario through the documented command. Confirm
-registration, lazy setup, cleanup and a deliberate assertion failure. `cfg.Assert` emits an
-event; use a real failing assertion on the active test handle as well. Report compiled,
-executed and unavailable checks separately. Record the selected module versions.
+Format and vet the changed packages. Run the focused case uncached with verbose output.
+Confirm registration, teardown and how a known mismatch appears in the result.
+Report selected versions, prerequisites and the command that exercises the contract.

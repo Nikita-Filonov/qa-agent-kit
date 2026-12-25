@@ -1,38 +1,43 @@
 ---
 name: python-configure-test-ci
-description: "Configure Python test execution and Allure artifacts in CI using existing project commands and service lifecycle. Use for test pipelines, reporting and reproducible runner setup."
+description: "Configure Python test jobs in CI, including pytest selection, service readiness, parallel execution, Allure results and failure artifacts."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
   language: python
 ---
 
-# Configure Python test CI
+# Configure a Python test job
 
-Read the current pipeline, dependency constraints, test command, service configuration and
-artifact locations. Preserve the team's CI provider and dependency manager. For Allure
-integration details, read [reporting](references/allure.md).
+Read the current pipeline, dependency pins, working directory, test command and artifact
+policy. Preserve the provider and package manager. Identify which checks can run locally
+and which need a browser, generated contracts or live services.
 
-## Make execution reproducible
+## Reproduce the selection
 
-Install declared dependencies with the supported Python version. Start required services
-in an isolated environment and wait for actual readiness with a timeout. Keep credentials
-in the CI secret store. Do not copy workstation .env contents into the pipeline.
+Use the project's interpreter and install its declared plugins. Compare collected node
+IDs under the [actual pytest configuration](standards/python/pytest/configuration.md)
+with the intended cases. In [Orders](examples/python/projects/orders/pytest.ini),
+`consuming` includes replays. Selecting a single source file can quietly narrow that set.
 
-Run the intended marker/test selection and preserve its exit code. Collect logs and Allure
-results after failures without converting failed tests into a successful job. Publish
-reports only through the project's authorized destination and permission model.
+Follow the [job lifecycle](standards/python/integrations/ci.md). Start services with bounded
+readiness checks. Give concurrent jobs independent ports, data and output paths. Capture
+logs before teardown. Remove only resources owned by the job.
 
-Use unique artifact names for matrix jobs and parallel workers. Decide explicitly which
-state and history can be shared. Split test execution from privileged publication when
-untrusted pull requests are involved. Avoid unnecessary write permissions on test jobs.
+## Preserve the verdict
 
-## Validate
+Save the pytest exit status across log piping, cleanup and report generation. Check an
+empty selection separately from a failed test. Flag missing required results, including
+runs where every case was skipped. Start with a fresh results directory.
+For Allure, inspect the [reporting boundary](standards/python/integrations/allure.md)
+and [attempt counts](standards/base/quality/reporting.md). Keep matrix artifacts distinct
+and aggregate once. Generate HTML with the installed CLI version.
 
-Check syntax and run equivalent local commands where possible. Verify how a failing test
-is surfaced and whether its artifacts survive. Check report generation separately from
-report publication. Use current official action/tool documentation when selecting versions;
-do not copy old workflow versions from a tutorial without checking them.
+Check a [failed request summary](examples/python/concepts/reporting/test_response.py)
+for leaked headers and query values before retaining artifacts. Keep publishing
+credentials out of untrusted jobs.
+Publish only to an authorized destination when requested.
 
-Return changed jobs, required secrets by name, commands, artifact locations and validation
-results. If CI was not actually run, label the configuration as locally validated only.
+Verify syntax and run the equivalent selection locally where possible. Check how a failed
+case affects the job and retained artifacts. Report changes, required configuration keys,
+artifact locations and observed CI results. Mark pipeline execution unverified without a run.

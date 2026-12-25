@@ -2,7 +2,7 @@ name: playwright
 description: Browser exploration with Playwright.
 command: npx
 args:
-- -y
-- '@playwright/mcp@0.0.87'
-- --headless
-- --isolated
+  - -y
+  - '@playwright/mcp@0.0.87'
+  - --headless
+  - --isolated

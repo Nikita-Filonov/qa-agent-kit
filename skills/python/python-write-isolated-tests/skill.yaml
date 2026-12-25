@@ -1,0 +1,14 @@
+standards:
+  - python/concepts/clients/kafka.md
+  - python/concepts/mocks.md
+  - python/ui/browser-lifecycle.md
+
+examples:
+  - python/concepts/SETUP.md
+  - python/concepts/clients/kafka
+  - python/concepts/mocks
+  - python/concepts/pytest.ini
+  - python/concepts/requirements.txt
+  - python/projects/checkout
+  - python/projects/orders
+  - python/projects/tasks-ui

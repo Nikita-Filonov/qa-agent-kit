@@ -1,5 +1,8 @@
-# Implement api tests
+# Test an HTTP operation
 
 Use `python-write-api-tests`.
 
-Implement [agreed API scenario] using [contract] and this project’s existing clients, schemas, fixtures and assertions. Preserve negative-response access and sync/async conventions. Run the focused tests and report the result and any unavailable dependencies.
+Implement [HTTP scenario] against [contract]. Reuse the project's clients, fixtures and
+sync or async style. Check the sent fields, exact status and response against independent
+inputs. For a rejected write, verify protected state through a separate read. Run the
+focused cases and report the command, outcome and any unavailable prerequisites.

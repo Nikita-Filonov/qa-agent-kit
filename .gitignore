@@ -185,6 +185,14 @@ cython_debug/
 .idea/
 .vscode/
 .DS_Store
-.env.*
+.env*
 !.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+secrets.json
+secrets.yaml
+secrets.yml
 artifacts/

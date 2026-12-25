@@ -1,5 +1,8 @@
-# Review tests
+# Review automated tests
 
 Use `qa-review-tests`.
 
-Review [diff or paths] against [contract]. Focus on incorrect expectations, tests that can pass without the required behavior, isolation and cleanup. Return actionable findings with file references and evidence. Do not edit files.
+Review [diff or test paths] against [contract]. Trace checks into helpers. Look for false
+passes, missing registrations, shared state and cleanup failures. Rank findings by impact.
+Give file and line, trigger, consequence and smallest correction. Distinguish reproduced
+failures from risks. State any unverified areas and leave files unchanged.

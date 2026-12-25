@@ -1,35 +1,39 @@
 ---
 name: qa-analyze-project
-description: "Analyze an existing test repository before adding or changing tests. Identify architecture, execution boundaries, contracts, fixtures and verification commands."
+description: "Map an existing test suite before extending it. Trace discovery, fixtures, execution, checks and the commands that select a case."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
   language: base
 ---
 
-# Analyze a test project
+# Map a test project
 
-Read project instructions, dependency files, test configuration and CI, then follow one
-representative test through its clients or pages, data preparation and assertions.
-Inspect implementation and callers; a README alone is not an architecture map.
+For a proposed change, start with the closest scenario. For a repository audit, list the
+independent test roots and trace one case per distinct runner or selection mechanism.
+Keep discovery read-only.
 
-## Establish the working context
+## Trace each execution path
 
-- Identify the language, runner, sync/async mode, test levels and system under test.
-- Find the source of expected behavior: requirements, contracts and explicitly accepted
-  decisions. Existing implementation is evidence, not automatic proof of correctness.
-- Locate reusable clients, pages, components, models, assertions and fixture modules.
-- Trace resource ownership: client/channel/browser creation, test data and cleanup.
-- Determine which commands are local, which need services, and which write shared state.
-  Read configuration keys without printing credentials or private environment files.
-- Check how traces, logs and reports are captured, especially when setup or teardown fails.
+1. Read repository instructions, dependency pins, runner configuration and any CI job.
+   Record its working directory, filters, services and required environment keys. Omit values
+   that could expose credentials. Without CI, use the documented local command.
+2. Follow [test discovery](standards/base/quality/discovery.md) to a concrete case ID.
+   A file in the test tree can be absent from the run. Compare the
+   [Orders marker selection](examples/python/projects/orders/pytest.ini) with explicit
+   [Users registration](examples/go/projects/users/tests/users/suite_test.go).
+3. Follow one input through preparation, the client or page, the action and the check.
+   Identify who owns each mutable resource and what releases it after partial setup.
+   Mark which dependencies are live, simulated or bypassed.
+4. Find the requirement that justifies the expected value. If the scenario fails, locate
+   the [first missing observation](standards/base/quality/debugging.md) before classifying it.
 
-## Produce an actionable map
+## Hand off the extension point
 
-Return a compact map of responsibilities with actual file paths, the relevant command
-sequence, required services, reusable building blocks and unresolved contract questions.
-Distinguish observations from proposed improvements. Explain the smallest extension point
-for the requested task. Do not reorganize the repository as part of discovery.
+Give the relevant paths and symbols in execution order. Flag missing cases and conflicting
+conventions. For a requested change, name the smallest extension and its verification
+command. For a shared parameter, trace
+[every consumer](standards/base/quality/add-scenario.md#check-who-inherits-the-change).
 
-A project is understood when another engineer can locate the right layer, prepare its
-prerequisites and identify a meaningful verification command from your report.
+Separate commands confirmed by execution from commands inferred from configuration.
+Flag prerequisites and shared writes before suggesting a run.

@@ -1,6 +1,12 @@
 from pathlib import Path
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
-CONTENT_ROOT = PACKAGE_ROOT / "resources"
-if not CONTENT_ROOT.is_dir():
-    CONTENT_ROOT = PACKAGE_ROOT.parent
+RESOURCE_ROOT = PACKAGE_ROOT / "resources"
+SOURCE_ROOT = PACKAGE_ROOT.parent
+
+# A broken wheel must never search sibling packages for content.
+CONTENT_ROOT = (
+    SOURCE_ROOT
+    if not RESOURCE_ROOT.exists() and (SOURCE_ROOT / "pyproject.toml").is_file()
+    else RESOURCE_ROOT
+)

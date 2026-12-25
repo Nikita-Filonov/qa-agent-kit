@@ -1,42 +1,50 @@
 ---
 name: python-write-isolated-tests
-description: "Write isolated Python tests with controlled external dependencies. Use for HTTP/gRPC mocks, Playwright route mocking or event-driven scenarios while preserving the real system under test."
+description: "Write Python tests with controlled HTTP or gRPC dependencies, Playwright routes or event inputs. Use to isolate application behavior and verify outbound interactions."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
   language: python
 ---
 
-# Write isolated integration tests
+# Isolate a Python integration
 
-Identify the system under test, its external dependencies and the behavior to observe.
-Read existing mock administration, request context, fixture and assertion code. For Kafka
-or eventual-state scenarios, read [event-driven checks](references/event-driven.md).
-For a frontend with intercepted API requests, read [UI route mocking](references/ui-routes.md).
+Name the component whose decision must stay real, the input it receives and the dependency
+you control. Trace the public entry point before choosing the seam. Keep the production
+mapping and decision under test. Build the expected result independently.
 
-## Control dependencies explicitly
+## Choose the seam
 
-Keep the real application path under test. Replace external dependencies at the agreed
-boundary through existing mock services or supported transport substitution. Do not patch
-away the orchestration or business rule the test is intended to verify.
+- **Service calls.** Use [dependency doubles](standards/python/concepts/mocks.md) at the
+  existing transport boundary. Verify schema, method and request identity. For gRPC,
+  reproduce the contractual status and metadata. Make unexpected calls visible.
+- **Browser.** Install [Playwright routes](standards/python/ui/browser-lifecycle.md) before
+  navigation. Match the URL and method narrowly and confirm interception. Compare the
+  [Tasks routes](examples/python/projects/tasks-ui/fixtures/mocks.py) with the resulting
+  DOM. The check covers frontend behavior, leaving server persistence outside its scope.
+- **Events.** For a consumer, publish the input and observe its effect. For a producer,
+  prepare the observer before triggering a write. Follow the
+  [Kafka positions](standards/python/concepts/clients/kafka.md) and
+  [replay check](examples/python/projects/orders/tests/warehouse/test_reservation_idempotency.py).
+  Wait for processing evidence before checking unchanged state. A commit alone cannot
+  establish the business result.
 
-Build one coherent scenario across dependent services: identities, relationships, states
-and error responses must agree. Use a scenario/correlation key if the project supports it.
-Validate mock payloads against the dependency contract, not an invented shape.
+## Separate setup from the operation
 
-Register rules before the action and restore state afterward, including failures. Check
-how unmatched requests behave. Use per-test or per-worker namespaces/instances when rules
-are mutable; a lock around a global reset does not isolate concurrent scenarios.
+When several pytest cases share client wiring, let a fixture own the client lifetime
+and inject a fresh recording double. Follow the [Checkout fixtures](examples/python/projects/checkout/fixtures/checkout.py).
+Keep the public request in the client and the expected interaction in a domain assertion.
+The scenario chooses the simulated reply and calls the operation explicitly.
 
-Preserve production/test layer separation. Do not import a production mapper into the
-expected-result calculation and thereby duplicate its defect. Explain if an existing
-shared contract is intentionally reused and which independent assertions remain.
+## Test both sides of the boundary
 
-## Verify the real behavior
+In [Checkout](examples/python/projects/checkout/tests/checkout/test_quote.py), verify the
+quoted amount and the exact price lookup. The contract requires a positive quantity. Check
+zero and a negative value independently. Both must fail before any lookup.
+Inspect the [request ledger](examples/python/projects/checkout/assertions/checkout.py)
+to see how a duplicate or unexpected call becomes observable. Use a separate positive case
+to verify the recording setup. Give each case a fresh call history.
 
-Assert the application's result or side effect against scenario inputs. Where needed,
-verify the outbound interaction as well. Test a controlled dependency failure and confirm
-that the application's documented error behavior remains observable.
-
-Run the isolated stack using the project's supported lifecycle. Report the real and mocked
-boundaries, execution result and cleanup. Do not label a mocked integration test as E2E.
+Use test-owned data and per-case rules. Restore overrides and close observers on failure.
+Run the selected case and its control. Report what stayed real, what was simulated
+and where the evidence ends.

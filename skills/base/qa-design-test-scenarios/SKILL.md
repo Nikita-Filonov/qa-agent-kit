@@ -1,6 +1,6 @@
 ---
 name: qa-design-test-scenarios
-description: "Design test scenarios from requirements and contracts, including expected outcomes, preparation, test level and coverage gaps. Use before implementing new behavior checks."
+description: "Turn requirements, API contracts or incidents into prioritized test scenarios with explicit data, boundaries, actions and expected effects."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
@@ -9,35 +9,29 @@ metadata:
 
 # Design test scenarios
 
-Read the requirement, contract, relevant existing tests and known incidents. Record where
-each expected outcome comes from. If a material business rule is missing or conflicting,
-ask for that rule; continue only with scenarios whose expectations are supported.
+Find one incorrect implementation that could return a plausible response. Choose the
+observation that would expose it. Use the requirement or accepted contract to decide what
+must happen, including what must remain unchanged.
 
-## Select useful checks
+## Choose the cases
 
-For each behavior, consider equivalence classes, boundaries, invalid inputs, authorization,
-state transitions and relevant failure modes. Select the smallest test level that can
-observe the behavior. Use UI for UI behavior, and integration or API checks for contracts
-that do not require a browser. Avoid duplicating the same assertion at every level.
+1. Read the [design guide](standards/base/quality/design.md). Identify the actor, initial
+   state and smallest boundary that still exercises the decision. Check existing scenarios
+   before adding another layer of coverage.
+2. Vary one cause at a time. For a permission failure, keep the resource valid and change
+   the actor. For a boundary, compare both sides and the value on the boundary.
+3. Choose an [independent expectation](standards/base/principles/assertions.md). In
+   [Users](examples/go/projects/users/tests/users/rename_test.go), a rejected name change
+   needs a read before and after the write. An error body alone cannot show preservation.
+4. For delayed effects, specify when observation starts, the correlation key, the completion
+   signal and a deadline. Distinguish a terminal refusal from work still in progress.
 
-Describe each proposed scenario using:
+## Make each scenario implementable
 
-| Field | Meaning |
-| --- | --- |
-| Requirement | Source and behavior under test |
-| Preconditions | State, identity and dependency behavior |
-| Action | The operation exercised |
-| Expected result | Observable values, errors and side effects |
-| Isolation | Ownership, cleanup and parallel-run assumptions |
-| Evidence | What would prove the test detects an incorrect result |
+For each case, give the requirement, priority and risk behind it. Name the layer, setup
+owner, inputs, action, observable effects, protected state and cleanup.
+Group variants with the same execution path. Check [who inherits a new data row](standards/base/quality/add-scenario.md)
+against the [stock matrix](examples/python/projects/orders/testdata/products.py).
 
-For asynchronous systems, specify correlation and an observable completion condition with
-a bounded wait. For negative cases, distinguish invalid syntax, missing resources and
-permission failures instead of accepting any non-success response.
-
-## Finish
-
-Return prioritized scenarios, their overlap with existing coverage and any open questions.
-State what remains outside scope. A scenario is ready when its expected result can be
-implemented without inventing a business rule. Do not treat discovery of an endpoint or
-UI element as evidence that its behavior is covered.
+Return the smallest set covering the distinct risks. Name any missing business decision
+and the cases it blocks. Keep the supported cases actionable without guessing the answer.

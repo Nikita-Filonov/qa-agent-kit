@@ -1,40 +1,41 @@
 ---
 name: python-write-websocket-tests
-description: "Write Python asynchronous WebSocket tests for connection lifecycle, event ordering, delivery and error behavior using typed clients and pytest fixtures."
+description: "Write Python async WebSocket tests in pytest for handshakes, delivery across peers, protocol errors, recovery and disconnects."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
   language: python
 ---
 
-# Write Python WebSocket tests
+# Test a WebSocket conversation
 
-Read the event contract and existing transport client, typed event models, fixtures and
-async runner settings. Identify messages sent automatically on connection before deciding
-which received event corresponds to the action under test.
+Write the expected conversation in order for each participant. Include automatic messages
+such as history, joins and acknowledgements. Identify the sender, intended recipient,
+correlation field and any ordering the protocol actually guarantees.
 
-## Model a conversation
+## Establish the starting position
 
-Specify participants, identities, initial state, action, recipient and expected event.
-Keep connection/send/receive in the transport layer and event serialization in the domain
-client. Retain raw methods for malformed-message tests. Reuse HTTP clients for prerequisite
-users when that is the established setup path.
+Build distinct identities with existing fixtures. Keep connection options and frame I/O
+in the transport, message encoding and decoding in the
+[typed client](standards/python/concepts/clients/websocket.md). Keep a raw path for invalid
+frames. Match the project's [async fixture scopes](standards/python/pytest/async-execution.md).
 
-Match events by type and correlation where the protocol supports it. Assert ordering only
-when guaranteed by the protocol. Bound waits with the project's timeout mechanism and
-retain observed events for failure diagnostics. Do not silently discard error events or
-wait indefinitely for the desired type.
+Connect all required peers before the trigger. In the [Chat handshake](examples/python/projects/chat/workflows/chat.py),
+both users receive history, but only the first sees the second join. Verify those events
+before interpreting the next one as the result of a send.
 
-Keep socket creation and closure together in async fixtures with try/finally. Respect event
-loop scopes. Separate sockets and scenario data across tests; resetting a global chat store
-is unsuitable for concurrent tests against that same store.
+## Observe the promised events
 
-## Assert and verify
+Send once. Bound the entire observation with a deadline. Match messages by type and
+identity when interleaving is allowed. Use the [queued message test](examples/python/concepts/clients/websocket/test_chat.py)
+to check read order. Record unexpected errors and a short sanitized history. An unrelated
+message must not restart the timeout.
 
-Check the intended recipient, sender identity, payload and required lifecycle events.
-For server-generated IDs or timestamps, verify format/presence and required relationships;
-copying them into expected values does not validate them. A successful send alone does not
-prove delivery. An absence check needs a defined observation window and protocol rationale.
+In the [Chat cases](examples/python/projects/chat/tests/chat/test_delivery.py), check payload
+and sender against the input. Match the promised echo by server-assigned ID. For a
+recoverable error, send a valid message on the same connection and observe delivery.
+For a required disconnect, assert the close code before any automatic reconnect.
 
-Run the scenario, related lifecycle cases and cleanup. Return observed behavior, actual
-commands and any unverified timing or service assumptions.
+For absence, justify the observation window or use a protocol barrier. Close sockets
+and join background readers even on failure. Run the affected lifecycle cases and
+report the last confirmed event for each peer.

@@ -1,0 +1,15 @@
+standards:
+  - base/quality/refactoring.md
+  - go/concepts/assertions.md
+  - go/concepts/retries.md
+  - go/concepts/suites.md
+  - go/concepts/toolsets.md
+
+examples:
+  - go/concepts/assertions
+  - go/concepts/builders
+  - go/concepts/suites
+  - go/concepts/toolsets
+  - go/go.mod
+  - go/go.sum
+  - go/projects/users

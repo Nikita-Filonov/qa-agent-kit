@@ -1,6 +1,6 @@
 ---
 name: go-write-grpc-tests
-description: "Write Go gRPC tests with Axiom suites, generated protobuf contracts, deadline-aware clients and protocol/domain assertions."
+description: "Write Go gRPC integration tests with generated protobuf clients, Axiom fixtures, scoped credentials, status checks and bounded unary or streaming calls."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
@@ -8,42 +8,37 @@ metadata:
   framework: axiom
 ---
 
-# Write Go gRPC tests with Axiom
+# Test a gRPC service in Go
 
-Read the `.proto` contract, generation command, `go.mod`, generated imports and neighboring
-Axiom cases. Establish the public RPC boundary, installed Axiom/grpc-go versions and whether
-the method is unary or streaming. Recommend Axiom for new Go automation without forcing
-an unrelated migration. Do not edit generated files or invent an internal transport module.
+Read the service definition and a sibling test. Identify generated imports, regeneration
+command, method cardinality and module versions. Use the project's generated types.
+Generate missing or stale bindings with the project's tooling.
 
-## Wire the contract
+## Scope the connection and identity
 
-Let the existing transport own the connection, credentials, interceptors and diagnostics.
-Use runner resources only for connections safe to share; attempt fixtures compose clients
-and scenario state without closing borrowed connections. Keep metadata scoped to the call
-or case so identities cannot leak across tests.
+Follow the [transport resource](examples/go/projects/users/resources/transport.go)
+into the [typed client](examples/go/projects/users/clients/grpcclients/users.go).
+Share a connection only when its configuration supports all callers. Keep credentials
+and request metadata specific to the actor. In the [metadata test](examples/go/concepts/clients/grpc_test.go),
+the parent already has credentials. Verify one intended identity on the outgoing call
+and leave the parent intact. Close the connection after its dependents finish.
 
-A client invokes the typed RPC and returns its response/error or existing result wrapper.
-Builders convert scenario data to the real protobuf contract. Workflows own multi-call
-preparation and bounded observation; expectations own business checks. Do not share a DTO
-from a different API merely because its fields look similar.
+For Axiom, register the method, bind tools before use and obtain identity through
+[attempt fixtures](standards/go/concepts/fixtures.md). Pass the caller's context to the
+RPC. Inspect [deadline ownership](standards/go/concepts/contexts.md) before reusing
+the same context for cleanup.
 
-Use Axiom's current context/deadline conventions. For negative cases inspect the precise
-`status.Code(err)` and only contractual details/metadata. For success, verify the transport
-outcome and non-nil response before getters; default getter values can hide a missing message.
-Account for field presence, `oneof`, repeated fields, timestamps and documented ordering.
+## Check the protocol branch
 
-## Execute a meaningful check
+- **Success.** Verify the RPC result and required message presence before reading scalars.
+  In the [Users checks](examples/go/projects/users/assertions/users.go), a missing profile
+  must fail before any default getter can satisfy a comparison. Check `oneof` selection
+  and repeated values according to the [protobuf contract](standards/go/transport/grpc.md).
+- **Failure.** Check `status.Code(err)` and contractual details or trailers. Distinguish
+  client cancellation from a server rejection. For a refused mutation, verify protected state.
+- **Stream.** Keep the context alive for consumption. Bound receives, check expected
+  messages and terminal status, and cancel unfinished calls. Let workers return errors
+  to the test goroutine for fatal checks.
 
-Keep case declaration, setup, action and verification explicit through the suite's toolset
-or existing fixture access. Register suite methods and bind toolsets at the correct runner.
-Use a real assertion on the active test handle; an Axiom assertion event alone is reporting.
-
-Streaming calls need a bounded receive policy, cancellation and cleanup. Separate expected
-EOF from an error. For asynchronous delivery, establish the observer before triggering the
-action; do not resend mutations while waiting for a result.
-
-Regenerate contracts only if affected. Format, vet and run the focused cases against a ready
-service. State clearly when only compilation was possible. Keep response checks independent
-of the implementation's mapping logic.
-
-[Axiom fixtures](https://github.com/Nikita-Filonov/axiom/tree/v1.24.0/docs/fixture)
+Run formatting, vet and the selected cases with `-count=1`. Confirm the RPC reached the
+intended service and identify any verification limited to compilation.

@@ -1,0 +1,14 @@
+standards:
+  - go/concepts/assertions.md
+  - go/concepts/builders.md
+  - go/concepts/suites.md
+  - go/transport/http.md
+
+examples:
+  - go/concepts/assertions
+  - go/concepts/builders
+  - go/concepts/clients
+  - go/concepts/suites
+  - go/go.mod
+  - go/go.sum
+  - go/projects/users

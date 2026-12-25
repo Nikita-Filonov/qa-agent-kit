@@ -1,40 +1,43 @@
 ---
 name: python-write-grpc-tests
-description: "Write Python gRPC tests from protobuf contracts using generated messages, service clients, pytest fixtures and gRPC error assertions."
+description: "Write Python gRPC integration tests against generated protobuf services with pytest, including precise RPC failures, field presence and streaming behavior."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
   language: python
 ---
 
-# Write Python gRPC tests
+# Test a gRPC contract in Python
 
-Read the relevant .proto contracts, generation command, generated import layout, service
-client, fixtures and neighboring assertions. Use installed grpc/protobuf versions. Do not
-edit generated files; regenerate them using the project command when contracts change.
+Locate the service definition, generated imports, generation command and installed
+grpcio/protobuf versions. Trace a sibling RPC through the channel and fixture teardown.
+Use the project's generation step for missing or stale bindings. Keep generated files
+untouched by hand.
 
-## Define the boundary
+## Exercise the service boundary
 
-For API integration tests, call the running service through its gRPC channel. Directly
-calling a servicer method tests a different boundary. Determine synchronous or grpc.aio
-usage and preserve it through clients, fixtures and teardown.
+Use a real channel for an integration case. Preserve the project's blocking or `grpc.aio`
+stack, metadata, credentials and interceptors. Put the deadline on the call.
+See [client responsibilities](standards/python/concepts/clients/grpc.md) and the
+[Courses methods](examples/python/projects/courses/clients/courses/client.py).
 
-Reuse the channel builder for target, credentials, metadata, deadlines and interceptors.
-Expose typed RPC methods in the service client and keep business expectations in assertions.
-Account for protobuf presence, defaults, enums, repeated fields and timestamps according
-to the contract; do not assume protobuf validation behaves like a Pydantic JSON model.
+Prepare an entity with known fields. Follow the [course fixture](examples/python/projects/courses/fixtures/courses.py)
+to protect cleanup as soon as the ID is usable, even if setup fails before `yield`.
+Close the channel after dependent resources are released. For async fixtures, verify
+[event loop ownership](standards/python/pytest/async-execution.md).
 
-Prepare test-owned entities. Own and close the channel explicitly. A shared database reset
-requires an isolated instance or schema per concurrent worker; do not enable parallelism
-against a single resettable store.
+## Choose the observation
 
-## Verify outcomes
+- **Success.** Compare identity and contract fields with the submitted data. Use presence
+  checks only where the protobuf schema exposes presence. Check the selected `oneof` arm,
+  enum values and repeated-field order where guaranteed.
+- **Failure.** Separate an [unhealthy reply](examples/python/concepts/clients/grpc/test_health.py)
+  from an RPC error. Limit `pytest.raises` to the RPC and inspect the exact gRPC status. In the
+  [Courses cases](examples/python/projects/courses/tests/courses/test_courses.py) a missing
+  ID and an unspecified level exercise different branches. Match details only if contractual.
+- **Stream.** Bound reads, surface terminal status, distinguish normal exhaustion from
+  early termination and cancel unfinished work during cleanup. For a server stream, include
+  iteration in the error check since creating the iterator can succeed before the RPC fails.
 
-Check relevant response fields against request data or accepted requirements. Use
-pytest.raises with grpc.RpcError (or the async error type) and verify the precise StatusCode
-for negative calls. Add details/metadata checks only when they are part of the contract.
-For mutations, verify the resulting observable state when appropriate.
-
-Run contract generation checks if affected, then the focused tests against a ready service.
-Report the command and failure phase. Streaming tests also need bounded reads, cancellation
-and stream cleanup; do not treat them as unary calls with a different return annotation.
+Run the selected cases against a ready service. Record the status and effect observed.
+If only generation or collection ran, identify the outstanding RPC check.

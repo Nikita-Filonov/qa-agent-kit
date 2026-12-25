@@ -1,0 +1,11 @@
+standards:
+  - go/concepts/hooks.md
+  - go/concepts/parallelism.md
+  - go/concepts/workflows.md
+
+examples:
+  - go/concepts/clients
+  - go/concepts/workflows
+  - go/go.mod
+  - go/go.sum
+  - go/projects/users

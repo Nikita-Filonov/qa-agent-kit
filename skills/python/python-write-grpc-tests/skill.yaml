@@ -1,0 +1,10 @@
+standards:
+  - python/concepts/clients/grpc.md
+  - python/pytest/async-execution.md
+
+examples:
+  - python/concepts/SETUP.md
+  - python/concepts/clients/grpc
+  - python/concepts/pytest.ini
+  - python/concepts/requirements.txt
+  - python/projects/courses

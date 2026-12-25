@@ -1,0 +1,8 @@
+aiosqlite==0.21.0
+greenlet==3.5.6
+grpcio-reflection==1.71.0
+grpcio==1.71.0
+protobuf==5.29.6
+pydantic-settings==2.9.1
+pydantic==2.11.5
+sqlalchemy==2.0.41

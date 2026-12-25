@@ -3,6 +3,9 @@ from pathlib import Path
 import pytest
 import yaml
 
+from qa_agent_kit.models.mcp.names import MCPServerName
+from qa_agent_kit.services.skills.catalog import SKILLS
+
 
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
@@ -21,14 +24,15 @@ def catalog(tmp_path: Path) -> Path:
 
 
 def create_skills(root: Path) -> None:
-    for language, name in [("base", "qa-review"), ("python", "python-api"), ("go", "go-api")]:
-        directory = root / "skills" / language / name
-        directory.mkdir(parents=True)
-        (directory / "SKILL.md").write_text(
-            f"---\nname: {name}\ndescription: An example\n---\nInstructions"
-        )
-        (directory / "references").mkdir()
-        (directory / "references/details.md").write_text("Useful details")
+    for language, names in SKILLS.items():
+        for name in names:
+            directory = root / "skills" / language / name
+            directory.mkdir(parents=True)
+            (directory / "SKILL.md").write_text(
+                f"---\nname: {name}\ndescription: An example\n---\nInstructions"
+            )
+            (directory / "references").mkdir()
+            (directory / "references/details.md").write_text("Useful details")
 
 
 def create_instructions(root: Path) -> None:
@@ -44,14 +48,14 @@ def create_instructions(root: Path) -> None:
 
 
 def create_mcp(root: Path) -> None:
-    servers = {
-        "browser": {"description": "A local server", "command": "node", "args": ["server.js"]},
-        "docs": {
+    servers: dict[str, dict[str, object]] = {
+        "playwright": {"description": "A local server", "command": "node", "args": ["server.js"]},
+        "context7": {
             "description": "Documentation",
             "url": "https://example.com/mcp",
             "bearer_token_env": "DOCS_TOKEN",
         },
-        "instance": {
+        "gitlab": {
             "description": "Your instance",
             "requires_url": True,
             "header_env": {"Authorization": "INSTANCE_TOKEN"},
@@ -59,5 +63,7 @@ def create_mcp(root: Path) -> None:
     }
     directory = root / "mcp"
     directory.mkdir(parents=True)
-    for name, fields in servers.items():
+    for server in MCPServerName:
+        name = server.value
+        fields = servers.get(name, servers["context7"])
         (directory / f"{name}.yaml").write_text(yaml.safe_dump({"name": name, **fields}))

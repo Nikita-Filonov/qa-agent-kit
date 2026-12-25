@@ -1,6 +1,6 @@
 ---
 name: qa-review-tests
-description: "Review test code for meaningful assertions, architecture reuse, data isolation and failure diagnostics. Use for test diffs or an explicitly requested test-quality review."
+description: "Review test changes or a test suite for false positives, regressions, isolation failures and misleading diagnostics. Report actionable findings with paths and evidence."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
@@ -9,32 +9,32 @@ metadata:
 
 # Review automated tests
 
-Read the diff, affected callers, fixture lifecycle and the requirement or contract being
-tested. Trace one successful execution and the failure the test is supposed to detect.
+Read the requested diff or paths, their callers and the contract. For a suite review,
+identify the entry points and prioritize cases with shared state or high-impact effects.
+Leave the working tree untouched unless fixes were requested.
 
-## Review the behavior
+## Trace the failure the test should catch
 
-- Compare expected values with independent inputs or requirements. Flag expectations
-  copied from the actual response when this makes the check tautological.
-- Check status/error semantics, significant fields and required side effects. Schema
-  validity alone does not prove business correctness.
-- For deletion, check absence; for filtering, check excluded records; for lists, check
-  cardinality when required. Checking only the remaining items can miss a defect.
-- Verify mocks replace external dependencies rather than the behavior under test.
-  Shared application and test validation code can reproduce the same defect on both sides.
-- Examine cleanup on failure, resource closure, worker isolation and dependence on order.
-- Check that waits observe a condition and have a deadline. Retries must not conceal a
-  wrong expectation, duplicate a non-idempotent action or turn a failure into a pass.
-- Follow existing abstractions without requiring an unrelated architecture migration.
-- Assess whether logs, reports and traces explain a failure without exposing secrets.
+Start with one concrete scenario. Follow its data into the action and its expected values
+into the deepest helper. Use the [review guide](standards/base/quality/review.md) to
+distinguish a missing check from one already performed inside a component.
 
-Where practical, propose or run a small controlled defect in an isolated copy and confirm
-that the relevant assertion fails for the intended reason. A collection error, connection
-failure or setup error is not evidence of defect detection.
+- Could an incorrect implementation return success and still pass? Check
+  [expected-value sources](standards/base/principles/assertions.md), identity, error branch,
+  required side effects and unaffected records.
+- In [Tasks](examples/python/projects/tasks-ui/tests/tasks/test_tasks.py), follow deletion
+  through the [list component](examples/python/projects/tasks-ui/components/task_list.py)
+  and the [request log](examples/python/projects/tasks-ui/assertions/tasks.py). Removing
+  the wrong row, deleting both rows and sending two requests are different defects.
+- Check failure during setup, concurrent ownership, deadlines and whether a retry repeats
+  the action. Verify that mocks leave the tested decision in the real code path.
+- For shared helpers, identify the callers whose behavior changes. Apply the
+  [abstraction check](standards/base/architecture/abstraction-boundaries.md) before
+  recommending a new layer.
 
-## Report
+## Report findings first
 
-Lead with actionable findings: severity, file/line, concrete failure and suggested fix.
-Separate confirmed defects from untested concerns and stylistic preferences. If no defect
-is found, say so and identify the verification boundary. Do not silently rewrite code
-when the request is only for review.
+For each finding give severity, file and line, the triggering input, concrete consequence
+and smallest correction. Distinguish reproduced failures from reasoned risks. Put optional
+style suggestions last. If there are no actionable findings, state what was inspected
+and what remains unverified.

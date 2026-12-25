@@ -1,6 +1,6 @@
 ---
 name: go-refactor-axiom-tests
-description: "Migrate Go tests to Axiom or refactor an existing Axiom suite while preserving scenarios, assertions, registration and lifecycle boundaries."
+description: "Migrate existing Go tests to Axiom or restructure an Axiom suite while preserving case registration, assertion behavior, resource lifetimes and reporting."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
@@ -8,44 +8,37 @@ metadata:
   framework: axiom
 ---
 
-# Migrate or refactor Axiom tests
+# Refactor an Axiom suite
 
-Determine whether the request is runtime adoption, a representative migration or an
-architectural refactor. Axiom is this kit's recommended Go framework; that recommendation
-does not authorize rewriting unrelated suites. Read current instructions, module versions,
-working changes, a passing analog and the full affected dependency chain.
+Agree on the scope from the request. Trace one affected case from native entry point to
+cleanup. Check `go.mod`, workspace overrides and plugin versions before changing APIs.
+Keep dependency upgrades and unrelated suites out of a structural refactor.
 
-## Preserve behavior explicitly
+## Record what must survive
 
-Before editing, map each scenario to its input, action, response checks, side effects,
-cleanup, async observation and selection metadata. Record baseline commands and results.
-For each substantive check, identify its destination owner after the change. Preserve
-negative cases and disabled status; do not replace exact comparisons with containment.
+Use the [behavior comparison](standards/base/quality/refactoring.md). Capture selected
+IDs, tags, input variants, mutation count, response checks, observations, teardown and
+report status. Include a refusal or partial setup failure. Run the baseline uncached.
 
-Move protocol execution into transports/clients, mechanical mapping into builders, repeated
-orchestration into workflows, lifecycle into resources/fixtures and business verification
-into expectations. A toolset exposes those dependencies. These are responsibilities, not a
-mandatory package list. Do not create aliases or wrapper layers that only rename a value.
+## Move one responsibility at a time
 
-Inspect the installed Axiom API before changing old string fixtures to typed definitions,
-adding suites/toolsets or updating plugins. A migration from an old example may require
-separate dependency work; do not combine incompatible constructor signatures.
+- Trace [registration](standards/go/concepts/suites.md) separately from method names.
+  Preserve filters, disabled cases and the intended runner. During migration, check
+  that old and new entry points cannot both execute the same mutation.
+- Follow the [Users toolset](examples/go/projects/users/tests/users/suite_tools.go).
+  Access capabilities directly. Preserve lazy lookup when moving fixture resolution
+  into or out of the constructor. Check [binding](standards/go/concepts/toolsets.md)
+  against reset and preparation hooks.
+- Keep attempt data out of shared resources. Compare [retry lifetimes](standards/go/concepts/retries.md)
+  and cleanup after failed acquisition. Retain the existing concurrency guarantees.
+- Trace each [domain assertion](examples/go/projects/users/assertions/users.go)
+  to the [active test handle](standards/go/concepts/assertions.md). Preserve its reporting
+  adapter and failure condition.
+  An emitted `cfg.Assert` event alone cannot reject an incorrect value.
 
-Check explicit suite registration, `Bind` before toolset use, lazy fixture activation,
-resource versus attempt scope, reset order and exactly one cleanup owner. Preserve mutable
-state isolation and the existing justified concurrency policy. Use a real active-test
-assertion when replacing assertion helpers; emitting `cfg.Assert` is not a comparison.
+## Compare the runs
 
-## Close the affected slice
-
-Compare the before/after behavior map and run selected cases uncached. Top-level `go test
--list` does not prove every dynamically registered suite case ran: inspect verbose/JSON
-execution output or reports. Check all callers before deleting old symbols or registration.
-When old and new suites coexist, make selection explicit to avoid double execution.
-
-Run formatting, vet and relevant lifecycle/race checks. Axiom retries are diagnostic repeats;
-in the current release an earlier failed attempt still fails `go test`. Do not add retries
-to hide a migration defect. Report retained coverage, moved responsibilities and remaining
-unverified behavior. Keep partial migrations visibly partial.
-
-[Axiom retry semantics](https://github.com/Nikita-Filonov/axiom/tree/v1.24.0/docs/retry)
+Run `gofmt`, `go vet` and the affected packages with `go test -count=1 -v`. Compare
+registered subtests and observable checks with the baseline. Check the failure path
+of a changed helper in a controlled test. If reporting is enabled, inspect the raw result
+for both the original failure and any cleanup failure. Report callers still on the old path.

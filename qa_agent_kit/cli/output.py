@@ -5,7 +5,7 @@ from pathlib import Path
 import typer
 
 from qa_agent_kit.errors import KitError
-from qa_agent_kit.libs.files import WriteStatus
+from qa_agent_kit.libs.files.files import WriteStatus
 
 
 @contextmanager

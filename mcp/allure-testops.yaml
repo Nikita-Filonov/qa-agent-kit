@@ -2,8 +2,8 @@ name: allure-testops
 description: Connect your Allure TestOps instance.
 requires_url: true
 enabled_tools:
-- testops_find_testcases
-- testops_find_testresults
-- testops_get_project
+  - testops_find_testcases
+  - testops_find_testresults
+  - testops_get_project
 header_env:
   Authorization: TESTOPS_AUTHORIZATION

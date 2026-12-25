@@ -1,0 +1,9 @@
+standards:
+  - python/load/clients.md
+  - python/load/metrics.md
+  - python/load/scenarios.md
+  - python/load/workload.md
+
+examples:
+  - python/projects/chat
+  - python/projects/chat-load

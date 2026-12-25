@@ -1,60 +1,55 @@
+from dataclasses import dataclass
 from pathlib import Path
 
 from qa_agent_kit import config
 from qa_agent_kit.errors import KitError
-from qa_agent_kit.libs.files import FileUpdate, project_directory, read_file
-from qa_agent_kit.services.agents.schema import InstructionsInstallationSchema, InstructionsSchema
+from qa_agent_kit.libs.files.directories import project_directory
+from qa_agent_kit.libs.files.files import FileUpdate, WriteStatus, read_file
+from qa_agent_kit.models.agents import ProjectInstructions
+from qa_agent_kit.models.languages import DEFAULT_LANGUAGE, Language
+from qa_agent_kit.services.agents.builder import AgentsBuilder
+
+INSTRUCTIONS = "AGENTS.md"
+
+
+@dataclass(frozen=True)
+class InstructionsInstallation:
+    path: Path
+    status: WriteStatus
 
 
 class AgentsService:
     def __init__(self, root: Path | None = None) -> None:
-        self.directory = (root or config.CONTENT_ROOT) / "agents"
+        root = root or config.CONTENT_ROOT
+        self.directory = root / "agents"
+        self.builder = AgentsBuilder(root)
 
-    def list_languages(self) -> list[InstructionsSchema]:
-        return [
-            InstructionsSchema(language=path.parent.name, path=path)
-            for path in sorted(self.directory.glob("*/AGENTS.md"))
-        ]
+    def list_languages(self) -> list[ProjectInstructions]:
+        return [self._instructions(language) for language in Language]
 
     def init(
         self,
         project: Path,
-        language: str = "python",
+        language: Language = DEFAULT_LANGUAGE,
         dry_run: bool = False,
-    ) -> InstructionsInstallationSchema:
-        instructions = self._select_instructions(language)
-        content = _compose_instructions(instructions)
+    ) -> InstructionsInstallation:
+        instructions = [self._instructions(group) for group in language.groups]
+        content = self.builder.build(instructions)
+
         update = _prepare_update(project, content)
-
         status = update.apply(dry_run=dry_run)
-        return InstructionsInstallationSchema(path=update.path, status=status)
+        return InstructionsInstallation(path=update.path, status=status)
 
-    def _select_instructions(self, language: str) -> list[InstructionsSchema]:
-        available = {item.language: item for item in self.list_languages()}
-        if language not in available:
-            raise KitError(f"Unknown language: {language}. Run 'agents list'.")
-        if "base" not in available:
-            raise KitError("Base project instructions are missing from the kit.")
+    def _instructions(self, language: Language) -> ProjectInstructions:
+        path = self.directory / language / INSTRUCTIONS
+        if not path.is_file():
+            raise KitError(f"{language.title()} project instructions are missing: {path}")
 
-        if language == "base":
-            return [available["base"]]
-
-        return [available["base"], available[language]]
-
-
-def _compose_instructions(instructions: list[InstructionsSchema]) -> bytes:
-    sections = []
-    for item in instructions:
-        text = item.path.read_text(encoding="utf-8").strip()
-        if not text:
-            raise KitError(f"Project instructions are empty: {item.path}")
-        sections.append(text)
-
-    return ("\n\n".join(sections) + "\n").encode("utf-8")
+        return ProjectInstructions(language=language, path=path)
 
 
 def _prepare_update(project: Path, content: bytes) -> FileUpdate:
-    path = project_directory(project) / "AGENTS.md"
+    path = project_directory(project) / INSTRUCTIONS
     previous = read_file(path)
     if previous is not None and previous != content:
         raise KitError(

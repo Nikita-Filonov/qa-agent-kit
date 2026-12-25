@@ -34,13 +34,15 @@ with **Python** and **Go** skills.
 - **Skills** — analyze projects, design scenarios, write, review and debug tests.
 - **MCP** — connect browser tools, documentation and project context.
 - **Project instructions** — combine shared rules with language conventions in `AGENTS.md`.
+- **Standards** — decide what to test, who owns the data and how to verify the outcome.
+- **Examples** — run a focused exercise or follow a scenario through a complete project.
 - **Prompts** — start common testing tasks with concrete inputs.
 
 ---
 
 ## 📦 Installation
 
-Requires Python 3.11+.
+The CLI requires Python 3.11+. The [examples](./examples/README.md) have separate runtimes.
 
 ```bash
 pip install xqa-agent-kit
@@ -68,5 +70,9 @@ see [Skills](./docs/skills/README.md) and [MCP](./docs/mcp/README.md) for setup.
 - [Skills](./docs/skills/README.md) — bundles, individual skills and installation.
 - [MCP](./docs/mcp/README.md) — available servers and client setup.
 - [Project instructions](./docs/agents/README.md) — shared and language-specific rules.
+- [Standards](./standards/README.md) — testing principles and language conventions.
+- [Examples](./examples/README.md) — runnable Python and Go projects and focused exercises.
 - [Prompts](./prompts/README.md) — ready-to-use testing tasks.
 - [CLI](./docs/cli/README.md) — commands and options.
+
+See [Contributing](CONTRIBUTING.md) to extend the kit or run the test suite.

@@ -1,47 +1,46 @@
 ---
 name: python-write-api-tests
-description: "Write Python HTTP API tests with existing HTTPX clients, Pydantic models, pytest fixtures and domain assertions. Supports sync/async and positive/negative contracts."
+description: "Write or extend Python HTTP API tests in pytest, including HTTPX clients, Pydantic models, rejected requests and persisted state."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
   language: python
 ---
 
-# Write Python HTTP API tests
+# Test an HTTP operation in Python
 
-Read the endpoint contract, a neighboring test, client builder, request/response models,
-fixture modules and assertion helpers. Determine sync/async and installed versions.
-Read [async execution](references/async.md) for async projects and
-[negative scenarios](references/negative-scenarios.md) when testing invalid inputs or errors.
+Read the endpoint contract and trace a nearby pytest case through its fixtures, client
+and assertions. Determine the project's sync or async mode, supported model version and
+which user owns the data. Identify the status, response fields and state change at risk.
 
-## Extend the existing layers
+## Send the intended request
 
-Keep base URL, authentication, timeout and transport hooks in the established client
-configuration. Put endpoint paths, serialization and query construction in the domain
-client. Reuse route enums when present. Do not add a parallel client stack to the test body.
+Use the [HTTP client boundary](standards/python/concepts/clients/http.md). Keep connection
+settings, credentials, timeouts and hooks in the transport. The endpoint method builds
+one request. Expose the raw response when the test needs headers, a denial or a malformed body.
+For a concrete split, compare [the two client methods](examples/python/concepts/clients/http/orders.py).
 
-Preserve raw-response methods for status, headers and error-body checks. Typed convenience
-methods can simplify setup, but must not make negative tests impossible. Use the project's
-Pydantic conventions for aliases, JSON serialization and model construction. For PATCH,
-distinguish omitted values from explicit null according to the contract.
+- For partial updates, check [field presence](standards/python/concepts/schemas.md). Preserve
+  omission, explicit null and zero through serialization. Use a narrow raw payload path
+  when the invalid value would otherwise fail inside the test before reaching the service.
+- For async projects, match the [fixture and loop lifetimes](standards/python/pytest/async-execution.md).
+  Await network operations and teardown. Keep pure comparisons synchronous.
 
-Use fixtures for prerequisite state and cleanup, with dependencies visible in signatures.
-Track the input used to create data so assertions can compare against an independent
-expectation. Faker may create unrelated valid values; boundary and error inputs should be
-explicit. Close transport resources through their owning fixtures or context managers.
+## Check what changed
 
-## Assert the behavior
+Check status before decoding the relevant success or error model. Verify significant
+fields against [independent inputs](standards/base/principles/assertions.md). Check raw types
+and required fields before model coercion or defaults can hide a violation. For a 204,
+verify the empty body directly and skip JSON decoding.
 
-Check the expected status before parsing a success-only model. Validate significant fields
-and required side effects using domain assertions. Preserve contract/schema checks used by
-the project. Do not derive a supposed strict response contract from a permissive request
-model merely because the classes share fields.
+Follow the [duplicate registration](examples/python/projects/chat/tests/users/test_registration.py)
+through its [domain assertions](examples/python/projects/chat/assertions/users.py). The
+second request changes the name under the same ID. Reading the original profile afterward
+catches an overwrite even when the rejection looks correct.
 
-For updates and deletes, verify persisted state or subsequent retrieval when the contract
-requires it. Keep requests scoped to test-owned data; a global reset is not worker isolation.
+For delayed writes, [bound the follow-up reads](standards/python/concepts/polling.md)
+without resending the mutation. Check the [stopping conditions](examples/python/concepts/polling/test_projection.py)
+for rejection, a wrong identity and an exhausted budget.
 
-## Finish
-
-Run the focused selection and affected tests, check cleanup, and report exact results.
-If the service cannot run, distinguish static validation from runtime verification. Explain
-any contract question left open; never change expected values to match an unexplained response.
+Run the focused cases and affected neighbors. Report the observed response, any
+independently verified effect and how test-owned data was released.

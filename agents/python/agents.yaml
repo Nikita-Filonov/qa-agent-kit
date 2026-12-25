@@ -1,0 +1,20 @@
+sections:
+  - title: Python conventions
+    standards:
+      - python/conventions/code-style.md
+      - python/conventions/typing.md
+      - python/architecture/dependencies.md
+
+  - title: Fixtures and test data
+    standards:
+      - python/concepts/fixtures.md
+      - python/concepts/factories.md
+      - python/concepts/builders.md
+      - python/concepts/schemas.md
+
+  - title: Pytest
+    standards:
+      - python/pytest/configuration.md
+      - python/pytest/parametrization.md
+      - python/pytest/async-execution.md
+      - python/integrations/ci.md

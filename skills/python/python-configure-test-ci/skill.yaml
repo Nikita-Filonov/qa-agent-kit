@@ -1,0 +1,12 @@
+standards:
+  - base/quality/reporting.md
+  - python/integrations/allure.md
+  - python/integrations/ci.md
+  - python/pytest/configuration.md
+
+examples:
+  - python/concepts/SETUP.md
+  - python/concepts/pytest.ini
+  - python/concepts/reporting
+  - python/concepts/requirements.txt
+  - python/projects/orders

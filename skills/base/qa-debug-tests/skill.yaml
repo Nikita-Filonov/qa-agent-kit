@@ -1,0 +1,6 @@
+standards:
+  - base/quality/debugging.md
+  - base/quality/reporting.md
+
+examples:
+  - python/projects/orders

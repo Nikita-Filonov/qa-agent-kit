@@ -1,41 +1,45 @@
 ---
 name: python-write-load-tests
-description: "Build Python Locust scenarios with reusable clients, data seeding, workload profiles and measurable acceptance criteria. Use for load-test development and analysis."
+description: "Design Python Locust workloads, implement instrumented user journeys and evaluate load-test results against an agreed traffic profile."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
   language: python
 ---
 
-# Write Python load tests
+# Build a measurable Locust scenario
 
-Read the workload requirement, existing Locust entry points, client instrumentation, seed
-builders, configuration and report workflow. Establish the target environment, permitted
-load envelope and stop conditions before running traffic beyond a local smoke test.
+Establish the target environment, allowed traffic, duration, stop conditions and acceptance
+criteria. Check the effective host after configuration and environment overrides.
+Pin a loopback host for local smoke runs. Require an approved target and traffic limits
+for any wider run.
 
-## Define what is measured
+## Choose the workload
 
-Specify user journeys, operation weights, data distribution, pacing/think time, concurrency,
-ramp, duration and acceptance criteria. Ground the profile in requirements or observed
-traffic; do not invent production targets. Separate VUs, arrival rate and achieved RPS.
-Read [workload interpretation](references/workload.md) when designing or comparing profiles.
+Translate the user journey into a [workload model](standards/python/load/workload.md).
+Define population, pacing, operation mix, ramp, warm-up and measurement interval. Task
+weights express relative selection probabilities. In a closed model, users can generate
+less traffic as responses slow down. Record both configured and achieved load.
 
-Reuse domain clients and ensure requests are recorded in Locust statistics, including
-non-HTTP transports. A client call that succeeds without reporting timing/error events is
-not a useful load measurement. Check how business failures are classified.
+Plan [scenario data](standards/python/load/scenarios.md) across workers. Separate bulk
+seeding from measured requests.
+In the [profile reader](examples/python/projects/chat-load/scenarios/read_profile.py),
+registration happens once per user and is recorded separately. Failed registration
+stops that user before a read can use a missing identity.
 
-Prepare data through the existing seeding layer. Keep seed creation outside the measured
-interval unless creation itself is the workload. Preserve IDs and relationships in typed
-seed results. Avoid multiple workers creating the same shared dataset or reusing exclusive
-entities concurrently.
+## Check the measurements
 
-## Verify progressively
+Use [instrumented clients](standards/python/load/clients.md) with stable operation names.
+For non-HTTP calls, record one request event per operation. Follow the
+[profile checks](examples/python/projects/chat-load/checks/users.py) to classify an HTTP
+success with the wrong identity as a failure while the response context is open.
 
-First run a bounded local smoke profile to verify metrics and scenario correctness. Only
-run the authorized load envelope on the chosen environment. Record code/config versions,
-data volume, duration, achieved load, error types and latency percentiles.
+Run a [bounded local smoke profile](examples/python/projects/chat-load/README.md) first.
+Verify operation counts and [metric grouping](standards/python/load/metrics.md).
+Separate [transport failures](examples/python/projects/chat-load/tests/test_http.py)
+from HTTP refusals. A run with registrations and no reads cannot verify profile retrieval.
+Check generator headroom and data contention before attributing a bottleneck to the service.
 
-Compare results only when environments and workload definitions are comparable. A smoke
-run validates execution; it does not establish capacity. Return reproducible commands,
-artifacts, interpretation and limitations without claiming a performance improvement from
-one uncontrolled run.
+Compare equivalent steady intervals. Report percentiles per operation, throughput, failures,
+duration and workload settings. Measure end-to-end latency directly. Keep a smoke result
+separate from a capacity claim.

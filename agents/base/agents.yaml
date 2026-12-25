@@ -1,0 +1,22 @@
+sections:
+  - title: Working rules
+    standards:
+      - base/quality/discovery.md
+      - base/architecture/responsibilities.md
+      - base/architecture/abstraction-boundaries.md
+      - base/conventions/readability.md
+      - base/conventions/naming.md
+
+  - title: Testing principles
+    standards:
+      - base/principles/assertions.md
+      - base/principles/isolation.md
+      - base/principles/parallelism.md
+      - base/principles/eventual-consistency.md
+      - base/principles/retries.md
+
+  - title: Verification
+    standards:
+      - base/quality/refactoring.md
+      - base/quality/debugging.md
+      - base/quality/reporting.md

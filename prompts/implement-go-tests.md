@@ -1,9 +1,8 @@
-# Implement Go tests with Axiom
+# Test an HTTP operation
 
-Use `go-write-api-tests` for HTTP, `go-write-grpc-tests` for gRPC, or
-`go-write-isolated-tests` for controlled external dependencies.
+Use `go-write-api-tests`.
 
-Implement [scenario] against [public contract]. Inspect the selected Axiom version and
-reuse this project's runner, fixtures, toolset, clients and expectations. Keep setup,
-action and verification explicit, register the case and run it uncached. Report the
-command, result and unavailable prerequisites. Use synthetic data in any reusable example.
+Implement [HTTP scenario] from [contract]. Reuse the Go runner and typed client. Preserve
+request field presence and expose refusals separately from transport errors. Verify the
+status, payload and any persisted effect. Register the case where required, run uncached
+and report the subtest name, result and cleanup.

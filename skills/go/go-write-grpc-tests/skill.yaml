@@ -1,0 +1,11 @@
+standards:
+  - go/concepts/contexts.md
+  - go/concepts/fixtures.md
+  - go/transport/grpc.md
+
+examples:
+  - go/concepts/clients
+  - go/concepts/fixtures
+  - go/go.mod
+  - go/go.sum
+  - go/projects/users

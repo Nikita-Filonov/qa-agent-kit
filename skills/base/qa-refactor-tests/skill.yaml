@@ -1,0 +1,11 @@
+standards:
+  - base/architecture/abstraction-boundaries.md
+  - base/principles/eventual-consistency.md
+  - base/quality/refactoring.md
+
+examples:
+  - python/concepts/SETUP.md
+  - python/concepts/polling
+  - python/concepts/pytest.ini
+  - python/concepts/requirements.txt
+  - python/projects/orders

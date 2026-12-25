@@ -1,0 +1,10 @@
+standards:
+  - base/principles/assertions.md
+  - base/quality/add-scenario.md
+  - base/quality/design.md
+
+examples:
+  - go/go.mod
+  - go/go.sum
+  - go/projects/users
+  - python/projects/orders

@@ -1,0 +1,9 @@
+standards:
+  - base/principles/assertions.md
+  - base/quality/add-scenario.md
+  - base/quality/coverage.md
+  - base/quality/reporting.md
+
+examples:
+  - python/projects/orders
+  - python/projects/tasks-ui

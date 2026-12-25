@@ -1,6 +1,6 @@
 ---
 name: go-configure-test-ci
-description: "Configure Go test CI around Axiom, compatible plugins, uncached suite execution and retained Allure/JUnit diagnostics without masking failures."
+description: "Configure Go test pipelines for Axiom suites, uncached integration runs, Allure or JUnit artifacts and reliable job status."
 license: Apache-2.0
 metadata:
   author: Nikita Filonov
@@ -8,36 +8,33 @@ metadata:
   framework: axiom
 ---
 
-# Configure Axiom test CI
+# Configure CI for Go and Axiom
 
-Read the actual module and workspace files, toolchain, Axiom/plugin versions, local task
-commands, build tags, environment startup and report configuration. Preserve the current
-CI provider. Use the module's Go requirement rather than an old README's minimum version.
-For reporting decisions, read [plugins and output](references/reporting.md).
+Read the module and workspace, toolchain, build tags, CI filters, service startup and
+report paths. Preserve the team's provider and local command contract. Resolve Axiom
+and [plugin versions](standards/go/concepts/plugins.md) independently. Keep credentials
+in the CI secret store and supply only the required keys.
 
-## Keep the local execution contract
+## Select the intended cases
 
-Use native `go test` and the existing Axiom suite entry points. Install the declared public
-modules reproducibly, with `go.sum`; keep private dependency access in the project's secret
-configuration. Do not add corporate module paths or local `replace` directives to a reusable
-public template. Axiom plugins are separate modules, so check compatibility independently.
+Separate formatting, vet and focused packages from tests requiring a live service.
+In the [example module](examples/go/go.mod), the concept tests can run independently.
+The [Users suite](examples/go/projects/users/README.md) needs a ready HTTP and gRPC
+server. Bound startup and capture service logs before teardown.
 
-Separate environment-independent checks from service-dependent suites. Start every process
-needed for the selected contract, then wait for bounded readiness. Run integration suites
-with `-count=1` so cached successes cannot substitute for a fresh service observation.
+Use [uncached execution](standards/go/integrations/ci.md) for live cases. Inspect verbose
+or JSON output for registered methods. A top-level `TestUsers` result can stay green
+after a [registration](examples/go/projects/users/tests/users/suite_test.go) disappears.
+Check package parallelism, test parallelism and runner scheduling against state ownership.
 
-Treat `-p` (package concurrency), `-parallel` (parallel tests), Axiom suite/runner concurrency
-and external worker isolation as separate controls. Preserve serial execution when state
-is shared. Use `-race` when the environment supports it and the check addresses concurrency.
+## Keep the failing verdict
 
-## Preserve execution and evidence
+Preserve the Go process status through log pipes, cleanup and reporting. Compare
+[attempts](standards/go/concepts/retries.md) with raw results. Give each package or matrix
+job an independent output path. Let the [reporter](standards/go/integrations/allure.md)
+finish writing before aggregation. Retain sanitized diagnostics even when tests fail.
 
-Keep the test command's exit status through log pipelines and report generation. Upload
-logs/results after failures with unique paths for parallel jobs. Raw report generation does
-not authorize public report publication. Avoid retrying a failed suite into a green status;
-verify the installed Axiom attempt semantics.
-
-Validate YAML and run equivalent local commands. Check discovery of registered suite cases,
-not just the top-level test function. Exercise a deliberate assertion failure and confirm
-that it remains a failed job with useful evidence. Record actual CI execution separately
-from local validation and list required configuration by key, never secret value.
+In a controlled run, distinguish an empty selection, a skipped required case and a failed
+assertion. Check each required subtest's final outcome. Verify artifact retention on failure.
+Restrict publication to authorized jobs and keep write credentials out of untrusted runs.
+Report local checks and observed CI outcomes separately.

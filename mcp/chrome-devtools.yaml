@@ -2,8 +2,8 @@ name: chrome-devtools
 description: Browser network, console and performance diagnostics.
 command: npx
 args:
-- -y
-- chrome-devtools-mcp@1.16.0
-- --headless
-- --no-usage-statistics
-- --no-performance-crux
+  - -y
+  - chrome-devtools-mcp@1.16.0
+  - --headless
+  - --no-usage-statistics
+  - --no-performance-crux

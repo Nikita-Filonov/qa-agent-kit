@@ -1,0 +1,24 @@
+sections:
+  - title: Go conventions
+    standards:
+      - go/conventions/code-style.md
+      - go/conventions/error-handling.md
+      - go/architecture/dependencies.md
+      - go/integrations/ci.md
+
+  - title: Axiom architecture
+    standards:
+      - go/concepts/runners.md
+      - go/concepts/suites.md
+      - go/concepts/toolsets.md
+
+  - title: Resource lifecycle
+    standards:
+      - go/concepts/resources.md
+      - go/concepts/fixtures.md
+      - go/concepts/contexts.md
+
+  - title: Assertions and reporting
+    standards:
+      - go/concepts/assertions.md
+      - go/concepts/steps.md

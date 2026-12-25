@@ -1,11 +1,14 @@
 import os
 import stat
+from contextlib import ExitStack
 from pathlib import Path
 
 import pytest
 
 from qa_agent_kit.errors import KitError
-from qa_agent_kit.libs.files import read_file, write_file
+from qa_agent_kit.libs.files.directories import write_directory
+from qa_agent_kit.libs.files.files import read_file, write_file
+from qa_agent_kit.tests.files import directory_files
 
 
 def test_replacement_failure_preserves_original(
@@ -14,7 +17,7 @@ def test_replacement_failure_preserves_original(
     path = tmp_path / "config.toml"
     path.write_bytes(b"original")
 
-    def fail(*args):
+    def fail(*args: object) -> None:
         raise OSError("Disk error")
 
     monkeypatch.setattr(os, "replace", fail)
@@ -86,3 +89,72 @@ def test_replacement_preserves_permissions(tmp_path: Path) -> None:
     write_file(path, b"updated", b"original")
     assert path.read_bytes() == b"updated"
     assert stat.S_IMODE(path.stat().st_mode) == 0o640
+
+
+def test_write_directory_requires_paths_inside_destination(tmp_path: Path) -> None:
+    destination = tmp_path / "skill"
+    outside = tmp_path / "outside"
+    for path in (outside, Path("../outside"), Path(".")):
+        with pytest.raises(KitError, match="Invalid file path"):
+            write_directory(destination, {path: b"invalid"}, rollback=ExitStack())
+
+    assert not outside.exists()
+    assert not destination.exists()
+
+
+def test_directory_files_preserves_every_regular_file(tmp_path: Path) -> None:
+    files = {
+        Path("__pycache__/sample.pyc"): b"binary",
+        Path("node_modules/sample/index.js"): b"source",
+        Path("README.md"): b"guide",
+    }
+    with ExitStack() as rollback:
+        write_directory(tmp_path / "new", files, rollback=rollback)
+        assert directory_files(tmp_path / "new") == files
+
+
+def test_failed_skill_write_cleans_up_staged_and_installed_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    destination = tmp_path / "skill"
+    files = {Path("SKILL.md"): b"guide", Path("references/info.md"): b"info"}
+    link = os.link
+
+    def fail_second(source: Path, target: Path) -> None:
+        if target.name == "info.md":
+            assert source.read_bytes() == b"info"
+            assert not target.exists()
+            raise OSError("Disk full")
+        link(source, target)
+
+    monkeypatch.setattr(os, "link", fail_second)
+    with pytest.raises(OSError, match="Disk full"), ExitStack() as rollback:
+        write_directory(destination, files, rollback=rollback)
+    assert not destination.exists()
+
+
+def test_read_file_rejects_directories(tmp_path: Path) -> None:
+    with pytest.raises(KitError, match="Expected a regular file"):
+        read_file(tmp_path)
+
+
+def test_concurrent_replacements_cannot_both_report_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "config.json"
+    path.write_bytes(b"original")
+    replace = os.replace
+
+    def compete_before_replace(source: Path, destination: Path) -> None:
+        monkeypatch.setattr(os, "replace", replace)
+        with pytest.raises(KitError, match="in progress"):
+            write_file(path, b"second update", previous=b"original")
+        replace(source, destination)
+
+    monkeypatch.setattr(os, "replace", compete_before_replace)
+    write_file(path, b"first update", previous=b"original")
+
+    assert path.read_bytes() == b"first update"
+    assert list(tmp_path.iterdir()) == [path]
+    write_file(path, b"second update", previous=b"first update")
+    assert path.read_bytes() == b"second update"

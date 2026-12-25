@@ -1,10 +1,10 @@
 from qa_agent_kit.adapters.base import AgentAdapter
-from qa_agent_kit.adapters.claude_code import ClaudeCodeAdapter
-from qa_agent_kit.adapters.codex import CodexAdapter
-from qa_agent_kit.adapters.cursor import CursorAdapter
-from qa_agent_kit.adapters.gigacode import GigaCodeAdapter
-from qa_agent_kit.adapters.qwen_code import QwenCodeAdapter
-from qa_agent_kit.adapters.types import AgentType
+from qa_agent_kit.adapters.claude_code.adapter import ClaudeCodeAdapter
+from qa_agent_kit.adapters.codex.adapter import CodexAdapter
+from qa_agent_kit.adapters.cursor.adapter import CursorAdapter
+from qa_agent_kit.adapters.gigacode.adapter import GigaCodeAdapter
+from qa_agent_kit.adapters.qwen_code.adapter import QwenCodeAdapter
+from qa_agent_kit.models.agents import AgentType
 
 ADAPTERS: dict[AgentType, type[AgentAdapter]] = {
     AgentType.CODEX: CodexAdapter,
