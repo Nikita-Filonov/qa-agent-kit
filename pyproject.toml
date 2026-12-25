@@ -39,6 +39,10 @@ include = [
     "/CONTRIBUTING.md",
     "/docs/**/*.md",
     "/docs/assets/*.png",
+    "/evals/**/*.md",
+    "/evals/*/cases.csv",
+    "/evals/*/*/*.py",
+    "/evals/*/*/requirements.txt",
     "/agents/**/*.md",
     "/agents/*/agents.yaml",
     "/mcp/README.md",
@@ -87,6 +91,7 @@ dev-mode-dirs = ["."]
 exclude = [
     "/qa_agent_kit/tests",
     "/docs",
+    "/evals",
     "/AGENTS.md",
     "/CONTRIBUTING.md",
 ]

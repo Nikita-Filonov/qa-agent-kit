@@ -91,7 +91,9 @@ def test_archives_include_complete_content(distributions: dict[str, Path]) -> No
             for name in wheel.namelist()
             if name.startswith(prefix) and not name.endswith("/")
         } == resources
-        assert not any(name.startswith("qa_agent_kit/tests/") for name in wheel.namelist())
+        assert not any(
+            name.startswith(("qa_agent_kit/tests/", "evals/")) for name in wheel.namelist()
+        )
 
     with tarfile.open(distributions["sdist"]) as sdist:
         prefix = sdist.getnames()[0].split("/", 1)[0]

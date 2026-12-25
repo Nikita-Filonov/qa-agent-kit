@@ -110,7 +110,7 @@ def test_markdown_tables_are_aligned() -> None:
     tables = re.compile(r"^(?:\|[^\n]*(?:\n|$))+", re.MULTILINE)
     pipe = re.compile(r"(?<!\\)\|")  # A literal pipe in a type union is escaped in Markdown.
     pages = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "CONTRIBUTING.md", *PAGES]
-    for folder in ("agents", "examples", "docs", "mcp", "skills", "prompts"):
+    for folder in ("agents", "examples", "docs", "evals", "mcp", "skills", "prompts"):
         pages.extend(
             page
             for page in (ROOT / folder).rglob("*.md")

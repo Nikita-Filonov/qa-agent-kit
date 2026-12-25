@@ -68,6 +68,7 @@ see [Skills](./docs/skills/README.md) and [MCP](./docs/mcp/README.md) for setup.
 ## 📘 Documentation
 
 - [Skills](./docs/skills/README.md) — bundles, individual skills and installation.
+- [Skill evaluations](./evals/README.md) — comparisons with and without the kit and a local replay.
 - [MCP](./docs/mcp/README.md) — available servers and client setup.
 - [Project instructions](./docs/agents/README.md) — shared and language-specific rules.
 - [Standards](./standards/README.md) — testing principles and language conventions.

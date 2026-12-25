@@ -48,6 +48,9 @@ the repository root and targets at the installed skill. The installer leaves out
 `skill.yaml`. See the [UI workflow](skills/python/python-write-ui-tests/SKILL.md)
 and [its manifest](skills/python/python-write-ui-tests/skill.yaml).
 
+For changes to agent behavior, follow the [evaluation guide](evals/README.md).
+Keep a dated record of the task, comparison, misses and any follow-up runs.
+
 ## Add a server
 
 Register the [server name](qa_agent_kit/models/mcp/names.py). Use that name in

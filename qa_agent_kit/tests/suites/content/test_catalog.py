@@ -135,7 +135,7 @@ def test_mcp_definitions_render_for_every_client() -> None:
 
 def test_documentation_links_and_languages() -> None:
     paths = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "CONTRIBUTING.md"]
-    for name in ["docs", "prompts", "agents", "mcp"]:
+    for name in ["docs", "evals", "prompts", "agents", "mcp"]:
         paths.extend((ROOT / name).rglob("*.md"))
 
     paths.extend(
