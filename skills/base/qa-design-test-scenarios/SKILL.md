@@ -33,5 +33,9 @@ owner, inputs, action, observable effects, protected state and cleanup.
 Group variants with the same execution path. Check [who inherits a new data row](standards/base/quality/add-scenario.md)
 against the [stock matrix](examples/python/projects/orders/testdata/products.py).
 
+For a fixed execution budget, count each independently run data row. State the total
+and list lower-priority variants separately. Grouping rows under one title still
+requires a run per row.
+
 Return the smallest set covering the distinct risks. Name any missing business decision
 and the cases it blocks. Keep the supported cases actionable without guessing the answer.

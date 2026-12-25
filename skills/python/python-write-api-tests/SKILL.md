@@ -38,6 +38,14 @@ through its [domain assertions](examples/python/projects/chat/assertions/users.p
 second request changes the name under the same ID. Reading the original profile afterward
 catches an overwrite even when the rejection looks correct.
 
+For each rejected update or omitted field that must preserve state, first save a
+contract-supported value different from the initial one. Verify it with a read.
+Repeat the read after the operation and compare against that saved value. Starting
+at the default can hide a reset.
+
+For a field validation error, find the entry for that field. Check the exact code,
+message, number or order of errors only when the contract defines them.
+
 For delayed writes, [bound the follow-up reads](standards/python/concepts/polling.md)
 without resending the mutation. Check the [stopping conditions](examples/python/concepts/polling/test_projection.py)
 for rejection, a wrong identity and an exhausted budget.

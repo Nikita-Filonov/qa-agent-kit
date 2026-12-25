@@ -27,6 +27,10 @@ In the [profile reader](examples/python/projects/chat-load/scenarios/read_profil
 registration happens once per user and is recorded separately. Failed registration
 stops that user before a read can use a missing identity.
 
+Treat generated IDs as opaque. Check presence, uniqueness and format only as the
+contract requires. Encode an ID as one path segment when building a URL and compare
+the returned identity with the original value.
+
 ## Check the measurements
 
 Use [instrumented clients](standards/python/load/clients.md) with stable operation names.
